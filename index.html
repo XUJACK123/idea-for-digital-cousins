@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字近亲的结构变化与训练权重对物体操作泛化的影响</title>
+<style>
+:root{--paper:#f7f6f0;--ink:#172f35;--teal:#00665d;--mint:#e2f1e9;--line:#d2dcd6;--muted:#4f6567;--rust:#a34421;--orange:#f9e8d9;--white:#fffefa}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:var(--rust)}.wrap{width:min(1100px,91%);margin:auto}header{background:#10333a;color:#fff;padding:31px 0 40px}.eyebrow,.kicker,.tag,.legend,.num{font:600 12px/1.65 Consolas,"Microsoft YaHei",monospace;letter-spacing:1.2px}.eyebrow{color:#a0e2ca;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.intro{display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:5%;margin-top:33px}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(30px,3.3vw,41px);line-height:1.28;letter-spacing:-1.4px}h1 em{font-style:normal;color:#9ae0c5}header p{margin-top:20px;color:#dbe7e7;font-size:17px}.hero{background:#1b4449;border:1px solid #3e6468;border-radius:12px;padding:12px}.hero svg{width:100%;display:block}.hero small{display:block;font-size:13px;color:#c0dbda;text-align:center}nav{background:#fffefbf7;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}nav .wrap{display:flex;align-items:center;gap:38px}nav a{font-weight:650;padding:15px 0 12px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-size:15px}nav a.on{border-color:var(--teal);color:var(--teal)}nav a:last-child{margin-left:auto;font-size:13px}
+section{padding:56px 0 60px}.kicker,.num{color:var(--teal)}h2{font-size:clamp(30px,3.5vw,42px);line-height:1.33;margin:7px 0 12px;letter-spacing:-.6px}.lead{font-size:18px;max-width:900px}.toc{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:20px;font-size:14px}.block{margin-top:36px;border-top:1px solid var(--line);padding-top:30px}h3{font-size:clamp(22px,2.6vw,28px);line-height:1.45;margin-bottom:15px}h3 .num{margin-right:12px;vertical-align:middle}h4{font-size:18px;line-height:1.5;margin-bottom:8px}p+p{margin-top:12px}strong{color:var(--teal)}.grid,.tri{display:grid;gap:16px;margin:18px 0;grid-template-columns:1fr 1fr}.tri{grid-template-columns:repeat(3,1fr)}.box,.chart,.lab{background:var(--white);border:1px solid var(--line);padding:21px 23px;border-radius:10px}.box p,.tri p{font-size:15px}.tag{color:var(--teal);display:block;margin-bottom:6px}.rust{color:var(--rust)}.soft{background:var(--mint)}.note{border-left:4px solid var(--teal);background:var(--mint);padding:16px 20px;margin:18px 0 0}.warn{border-color:var(--rust);background:var(--orange)}.muted,figcaption,footer{font-size:14px;line-height:1.72;color:var(--muted)}.quote{background:#10333a;color:white;padding:24px 28px;margin:20px 0;border-radius:10px;font-size:clamp(18px,2vw,22px);line-height:1.7}.quote .tag{color:#9ae0c5}.flow{display:flex;gap:4px;margin:20px 0}.flow>div{background:#e0eee8;flex:1;padding:14px 12px;border-top:3px solid var(--teal);font-size:14px}.flow b{display:block;font-size:16px}.flow b:after{content:"→";float:right;color:var(--teal)}.flow>div:last-child b:after{content:"↺"}.flow>div:last-child{background:#c9e5d8}.scroll{margin:16px 0;overflow:auto;border-radius:8px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;line-height:1.65;font-size:15px;min-width:710px;background:var(--white)}td,th{padding:13px 15px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#dfeae4;font-size:14px;white-space:nowrap}td:first-child{font-weight:650;min-width:130px}tr:last-child td{border:0}td small{display:block;color:var(--muted);font-weight:400;font-size:13px}.papers td:first-child{width:19%}.papers td:nth-child(2){width:40%}.chart{margin:18px 0}.charthead,.labhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.charthead h4{margin:0}.bars{margin:20px 0}.row{display:grid;grid-template-columns:100px 1fr 56px;gap:12px;align-items:center;font-size:14px;line-height:1.5;margin:11px 0}.rail{height:17px;border-radius:3px;background:repeating-linear-gradient(90deg,#edf0ea 0,#edf0ea calc(25% - 1px),#d7dfd8 calc(25% - 1px),#d7dfd8 25%)}.rail i{display:block;height:100%;background:#168679;border-radius:3px}.row:nth-child(3) i{background:#bc5e36}.row:first-child i{background:#66828c}.row b{text-align:right;font-variant-numeric:tabular-nums}select,button,input{font:inherit;accent-color:var(--teal)}select,button{cursor:pointer;font-size:14px;padding:8px 12px;border:1px solid #93b2a9;border-radius:6px;background:var(--white);color:var(--teal)}button.active,button:hover{background:var(--teal);color:white}.actions{display:flex;flex-wrap:wrap;gap:6px}details{margin-top:14px;padding:12px 16px;border:1px solid var(--line);background:var(--white);border-radius:7px}summary{cursor:pointer;color:var(--teal);font-weight:650}details[open] summary{margin-bottom:10px}.math{font:16px/1.9 Cambria,Georgia,serif;background:#edf3f0;padding:12px 16px;overflow-wrap:anywhere;margin:12px 0;border-radius:6px}.math sub,.math sup{font-size:12px}.steps{list-style:none;counter-reset:n;padding:0;margin:15px 0}.steps li{counter-increment:n;position:relative;padding:14px 0 14px 52px;border-bottom:1px solid var(--line)}.steps li:before{position:absolute;left:0;top:14px;content:counter(n,decimal-leading-zero);color:var(--teal);font:600 20px/1.5 Consolas,monospace}.steps b{display:block}#proposal{background:#edf2ef;border-top:1px solid #c9d9d1}.lab{margin:20px 0}.allocation{display:grid;grid-template-columns:1.2fr 1fr 92px;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;font-size:15px}.allocation input{width:100%;min-width:0}.allocation output{font-weight:650;text-align:right;color:var(--teal)}.allocation small{display:block;color:var(--muted)}.dist{display:flex;height:13px;overflow:hidden;border-radius:4px;margin:20px 0 12px}.dist i{background:#168579}.dist i:nth-child(2){background:#385b85}.dist i:nth-child(3){background:#c0703c}.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}footer{padding:22px 0 44px}.plain{margin:8px 0;padding-left:22px}.plain li{margin-bottom:8px}
+@media(max-width:820px){.intro,.grid,.tri{grid-template-columns:1fr;gap:12px}.intro{gap:20px}.hero{max-width:550px;width:100%;justify-self:center;padding:8px}.flow{display:grid;grid-template-columns:1fr 1fr}.flow>div:last-child{grid-column:1/-1}.wrap{width:92%}section{padding:33px 0}.box,.lab,.chart,.quote{padding:16px}.block{margin-top:26px;padding-top:24px}header{padding:20px 0 25px}.intro{margin-top:22px}header p{font-size:16px}nav .wrap{gap:18px}nav a{font-size:14px}.row{grid-template-columns:82px 1fr 50px;gap:8px}.allocation{grid-template-columns:1fr 88px;gap:4px}.allocation input{grid-row:2;grid-column:1/-1}.allocation output{grid-column:2;grid-row:1}.scroll:before{content:"表格可左右滑动 →";display:block;font-size:12px;color:var(--muted);padding:3px 12px}.steps li{padding-left:38px}.hero{box-sizing:border-box}td,th{padding:11px 12px}table{min-width:665px}td:first-child{min-width:108px}}
+@media(max-width:480px){nav .wrap{gap:13px}nav a{font-size:13px}.eyebrow{font-size:11px}.flow>div{padding:10px}.flow b{font-size:15px}.hero small{font-size:12px}.lead{font-size:16px}.toc{gap:6px 14px}h1{font-size:clamp(23px,6.4vw,31px)}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,.toc,.actions,.scroll:before{display:none}body{font-size:10pt;background:white}.wrap{width:100%}section{padding:18px 0}.block{padding-top:14px;margin-top:18px}#proposal{break-before:page}h2,h3,h4{break-after:avoid}.box,tr,li,.chart,.note,.lab,.hero{break-inside:avoid}.scroll{overflow:visible}table{font-size:9pt;min-width:0}td,th{padding:5px}td:first-child{min-width:0}.intro,.grid{grid-template-columns:1fr 1fr}.tri{grid-template-columns:repeat(3,1fr)}h1{font-size:25pt}.tri p,.box p{font-size:10pt}.hero{width:auto}.hero svg{max-width:330px}details>*{display:block}}
+</style></head>
+<body id="top"><header><div class="wrap">
+<div class="eyebrow"><span>ROBOT LEARNING　/　DIGITAL COUSINS</span><span>2026.12.13　·　文献调查与研究方向</span></div>
+<div class="intro"><div><h1>数字近亲的结构变化<br><em>与训练权重分配</em></h1>
+<p>提高某类物体在仿真训练中的比重，会让机器人更擅长操作哪些物体？哪些已有能力可能随之退化？本文从物体之间的迁移关系出发，讨论有限数据预算下的权重分配。</p></div>
+<div class="hero"><svg viewBox="0 0 470 241" role="img" aria-label="上方为原抽屉的数字孪生。下方三个变体分别改变外观、把手位置和抽屉数量。">
+<defs><g id="shell" stroke="#a6cfca" stroke-width="1.3" stroke-linejoin="round"><path d="M0 16L26 0H136L110 16Z" fill="#8eb7b0"/><path d="M110 16L136 0V55L110 71Z" fill="#326066"/><rect y="16" width="110" height="55" rx="2" fill="#14383d"/><rect x="5" y="21" width="100" height="45" rx="2" fill="currentColor"/></g>
+<g id="pull"><path d="M-15 0v5h30V0" fill="none" stroke="#15383e" stroke-width="5" stroke-linecap="round"/><path d="M-15 0v3h30V0" fill="none" stroke="#f7f4df" stroke-width="3" stroke-linecap="round"/></g></defs>
+<g stroke="#8fc5b9" fill="none" stroke-dasharray="4 4"><path d="M235 81V111H79V135M235 111H391V135M235 111V135"/></g>
+<g transform="translate(167 6)" color="#58958c"><use href="#shell"/><use href="#pull" x="55" y="39"/></g>
+<g transform="translate(11 134)" color="#bb7149"><use href="#shell"/><use href="#pull" x="55" y="39"/></g>
+<g transform="translate(167 134)" color="#58958c"><use href="#shell"/><use href="#pull" x="80" y="39"/><path d="M32 44h27m-5 -5l5 5-5 5" stroke="#f2eebf" fill="none" stroke-width="2"/></g>
+<g transform="translate(323 134)" color="#58958c"><use href="#shell"/><path d="M4 44H106" stroke="#14383d" stroke-width="4"/><use href="#pull" x="55" y="29"/><use href="#pull" x="55" y="54"/></g>
+<g fill="#f4faf6" font-size="15" text-anchor="middle"><text x="376" y="42">原抽屉的仿真模型</text><text x="79" y="229">外观变化</text><text x="235" y="229">把手偏移</text><text x="391" y="229">增加抽屉</text></g></svg>
+<small>图 1　移动把手保留原有关节，增加独立抽屉则引入新的滑动关节。</small></div></div></div></header>
+<nav><div class="wrap"><a href="#survey" class="on">01　背景调查</a><a href="#proposal">02　研究方向</a><a href="#top">回到顶部 ↑</a></div></nav>
+<main><section id="survey"><div class="wrap"><div class="kicker">01　/　LITERATURE REVIEW</div><h2>背景调查</h2>
+<p class="lead">仿真让同一件真实物体衍生出大量可操作的变体。要判断这些数据的价值，需要分清三个问题。物体的哪些部分发生了变化？机器人是否需要改变动作？训练后的收益能否迁移到其他物体？</p>
+<div class="toc"><a href="#terms">基本概念</a><a href="#evidence">为什么筛选</a><a href="#papers">七篇代表作</a><a href="#structure">结构变化与训练收益</a><a href="#methods">加权方法</a><a href="#resources">算力和真机数据</a></div>
+<div class="block" id="terms"><h3><span class="num">1.1</span>Real2Sim2Real 中的数据生成与反馈</h3>
+<div class="tri"><div class="box"><span class="tag">DIGITAL TWIN</span><h4>数字孪生</h4><p>以某一个真实抽屉为参考，重建可操作的仿真模型。它给出了目标操作对象的参照。</p></div>
+<div class="box"><span class="tag">DIGITAL COUSIN</span><h4>数字近亲</h4><p>围绕原型构建相似变体。把手可以不同，但依然能握住并拉开。这种“物体允许机器人做什么”的属性叫可供性。</p></div>
+<div class="box"><span class="tag">POLICY</span><h4>学生策略</h4><p>仿真专家知道把手的精确位置，可以生成成功示范。学生可能只有相机画面和关节读数，要从这些有限线索学习独立完成任务。</p></div></div>
+<div class="flow"><div><b>观察原物</b>真实照片、视频</div><div><b>构建变体</b>同一任务，多种物体</div><div><b>生成示范</b>专家执行并记录</div><div><b>训练学生</b>从观测预测动作</div><div><b>独立测试</b>用结果指导下一批</div></div>
+<p>真实观测用于建立仿真环境，在其中生成示范、训练策略，最终回到真机验证。<strong>闭环评测</strong>让机器人连续决策，每一步动作都会影响下一帧看到的场景。它能揭示平均动作误差看不出的失败，例如最后几毫米没抓住把手。</p>
+<p>数据质量研究有三种常见切入点。分别验证轨迹有效性、优化已有样本的训练权重，以及根据反馈设计未来的采样分布。<a href="https://rss-workshop-2026.github.io/">RSS 2026 Data-Centric Robotics 研讨会</a>将采集、筛选、配比和评测列为议题，<a href="https://2026.corl.org/program/workshops/">CoRL 2026</a> 也专门讨论不完美数据。下文聚焦其中较窄的物体选择问题。</p></div>
+<div class="block" id="evidence"><h3><span class="num">1.2</span>多样性收益与负迁移的实证边界</h3>
+<p>增加变体可以防止策略过拟合单一把手位置。<a href="https://arxiv.org/html/2604.15805">WorldComposer 表 13</a> 固定 50 条真实轨迹和 50 条近亲轨迹，将物体变体从 1 种增至 10 种，三个任务的未见物体真机平均成功率从 <b>38% 提高到 45%</b>。<a href="https://arxiv.org/html/2611.31098">Real2Worlds2Real §4.2</a> 在叠杯任务固定 1,000 条示范，把训练世界从 10 个扩到 1,000 个，也观察到泛化改善。后者同时改变了物体、布局和背景。</p>
+<figure class="chart"><div class="charthead"><h4>图 2　ACDC 拉抽屉实验中的策略成功率</h4><select id="target" aria-label="选择仿真测试物体"><option>原始孪生体</option><option>未见近亲 A</option><option>未见近亲 B</option><option>差异较大的物体</option></select></div>
+<div class="bars" id="bars"></div><p id="chartnote" aria-live="polite"></p>
+<figcaption>数据来自 <a href="https://arxiv.org/html/2410.07408v1">ACDC 表 4、图 13</a> 的仿真对仿真实验。条长表示成功率，数值为论文所列 6 个策略结果的算术平均，按原孪生体表现选出的 2 组超参数各用 3 个随机种子。组间差异不能直接归因到某一个新增物体。</figcaption>
+<details><summary>核对原始结果与波动范围</summary><div id="raw"></div><p class="muted">各行数字为 6 次实验的成功率（%）。例如只用原孪生体的结果中有一次特别低，均值很容易受它影响。这些描述性统计未检验组间显著性。</p></details></figure>
+<p><a href="https://arxiv.org/html/2410.07408">ACDC 作者</a>推测，四个近亲在几何相似度上分成两簇，可能影响训练。<a href="https://arxiv.org/html/2610.19479">MetaGenSim 表 1</a> 提供了另一类证据。四个任务的真机完整成功次数，纯真机示范为 26/80，加入均匀生成的仿真数据后为 23/80，定向生成则为 58/80。前两组差异很小，也没有隔离单个物体的作用。</p>
+<div class="tri"><div class="box"><h4>可能节约的成本</h4><p>重复状态会占用仿真、存储和训练步数。已学会的简单变体可以少采，把预算留给当前缺少的情景。</p></div><div class="box"><h4>需要验证的风险</h4><p>当两只抽屉看起来一样，却需要不同动作，学生可能学到互相干扰的行为。若任务表现可靠下降，才有证据称为负迁移。</p></div><div class="box"><h4>筛选也有代价</h4><p>稀有物体可能恰好提供最需要的泛化经验。过滤高难度样本会缩小覆盖面。若评分成本超过节约的训练成本，均匀采样更划算。</p></div></div>
+<div class="note warn"><b>区分冗余、机会成本与负迁移。</b> 新增数据和重放旧数据效果相当，可能只是重复。新增数据比等预算对照更差，可能是挤占了有效样本。只有进一步与未更新模型、固定旧样本曝光的对照比较，才能判断有没有损害已有能力。</div></div>
+<div class="block" id="papers"><h3><span class="num">1.3</span>数字近亲（Digital Cousin）研究的筛选依据与比较范围</h3>
+<p>数字近亲研究中的筛选发生在不同环节。资产检索关注物体相似性，轨迹过滤关注任务能否完成，策略评测则关注训练收益。下表最后一列列出从这些工作延伸出的研究问题。</p>
+<div class="scroll"><table class="papers"><thead><tr><th>论文 / 首次公开</th><th>已有处理</th><th>本研究继续追问</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/html/2410.07408">ACDC</a><small>2024.10 · 图 7、附录 A.7</small></td><td>按类别和图像特征检索，用 DINOv2、CLIP 或大模型复核。脚本专家按把手与关节生成动作，并用学生成绩比较筛选方法。</td><td>检验与原型的相似度能否预测新增训练收益。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2604.15805">WorldComposer</a><small>2026.04 · 表 13</small></td><td>用场景编辑和物体资产替换增加多样性。固定轨迹总数，比较不同变体数量。</td><td>固定变体数，优化实例选择与各实例的采样量。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2606.28276">SimFoundry</a><small>2026.06 · 附录 F.1、G.3</small></td><td>按功能部件生成几何、拓扑和外观变化，检查合理性及场景一致性。表 G.4 比较只用原型与原型加 9 个近亲。</td><td>在通过合理性检查的集合内预测单个物体的收益差异。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2609.08339">RoboCousin</a><small>2026.09 · §4.3</small></td><td>更换兼容物体，保留空间关系和功能，过滤不可执行的抓取。以相同示范量比较单场景与多场景。</td><td>固定场景布局，估计物体变化的独立贡献。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2610.28880">Real2Sem2Real</a><small>2026.10 · 方法与图 11</small></td><td>从人类视频追踪物体，对齐功能区域，把人手行为映射到近亲上可行的机器人抓取。</td><td>检验学生能否依据可用观测学会成功迁移的动作。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.31098">Real2Worlds2Real</a><small>2026.11 · §3.2.2、3.3、4.2</small></td><td>保留与任务有关的交互结构，检查稳定性和操作可行性，并依据策略失败补数据或改训练。</td><td>把反馈细化到每个物体，预测再采一批示范的收益。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.41502">SimScale</a><small>2026.11 · §II-B、II-C</small></td><td>审核参数化生成器后随机采样。操作顺序不变，抓取和挂放位置随杯柄、挂钩改变，只接受完成任务且时序合适的执行。</td><td>在专家动作已适应几何变化的前提下优化学生的训练配比。</td></tr>
+</tbody></table></div></div>
+<div class="block" id="structure"><h3><span class="num">1.4</span>仿真训练采用哪些结构变化，收益如何？</h3>
+<p><strong>保留任务功能与改变物体拓扑可以同时发生。</strong> 以拉开指定抽屉为例，把手向右偏移，机器人需要调整抓取位置，抽屉的连接关系仍然相同。柜体多出一个独立抽屉，整柜的关节连接图发生变化，原抽屉的拉动方式却可以保持不变。物体结构变化的幅度与动作调整的幅度因此可能不同。</p>
+<h4>保留关键结构时，形状多样性有用吗？</h4>
+<p><a href="https://arxiv.org/pdf/2609.18293#page=7">FPSA，图 6–8</a> 保留装配配合面等功能区域，改变其他部位的形状。每个任务固定 3,000 条仿真轨迹，增加训练形状后，简单抓取的成功率很快趋于饱和，接触密集的装配任务仍持续受益。与整体缩放和从形状库选取物体相比，保留功能区域在精细操作中优势更明显。部分对照物体存在孔位不匹配或缺失，因此差距也包含可执行性的影响。</p>
+<p><a href="https://arxiv.org/html/2611.31098">Real2Worlds2Real §3.2.2、图 4(b)</a> 保留任务相关的关节类型、连接关系和部件功能。叠杯结果支持在此约束下增加多样性，但物体、布局和背景同时变化，无法从总收益中分离单个杯子形状的贡献。</p>
+<h4>训练数据中也会包含拓扑变化吗？</h4>
+<p>会。<a href="https://arxiv.org/html/2410.07408v1">ACDC</a> 检索柜体时允许柜门或抽屉数量存在差异。<a href="https://arxiv.org/html/2606.28276">SimFoundry 附录 F.1、G.3</a> 明确将拓扑、几何和外观列为物体变体的生成维度，要求保留可操作功能。表 G.4 比较只用孪生体训练与加入 9 个近亲训练的结果。</p>
+<div class="scroll"><table><thead><tr><th>平台与任务</th><th>测试物体</th><th>仅孪生体</th><th>孪生体与近亲</th><th>成功率变化</th></tr></thead><tbody>
+<tr><td>YAM · 将锅放上炉灶</td><td>未见真实物体</td><td>14%</td><td>64%</td><td>+50 个百分点</td></tr>
+<tr><td>DROID · 收纳记号笔</td><td>未见仿真物体</td><td>8%</td><td>28%</td><td>+20 个百分点</td></tr>
+<tr><td>DROID · 收纳记号笔</td><td>未见真实物体</td><td>4%</td><td>4%</td><td>0 个百分点</td></tr>
+</tbody></table></div>
+<div class="note"><b>证据边界。</b> 收纳记号笔的仿真收益没有在真机上复现。表中比较的是整组物体的训练效果，无法据此把收益归于拓扑变化，也无法识别组内哪些变体拖累了某个目标物体的表现。</div></div>
+<div class="block" id="methods"><h3><span class="num">1.5</span>数据加权与主动采集的主要方法</h3>
+<p>训练时可以提高一组示范进入小批量的概率，也可以固定采样概率，对该组的损失乘以系数。两者都会改变训练贡献，但只有减少未来采集量才能直接省下造数据的开销。</p>
+<div class="scroll"><table><thead><tr><th>路线</th><th>如何决定多学或少学</th><th>适用条件与局限</th></tr></thead><tbody>
+<tr><td>硬筛选与相似度</td><td>剔除无效轨迹，再按视觉、几何或动作相似性取前 K 个。也可把相似度归一化成概率。见 <a href="https://arxiv.org/html/2410.07408">ACDC</a>。</td><td>计算成本较低。太相似的物体可能提供重复信息。</td></tr>
+<tr><td>覆盖与互补</td><td>优先补未覆盖的技能和状态。<a href="https://arxiv.org/abs/2607.06442">SIEVE</a> 看技能组合，<a href="https://arxiv.org/html/2610.05407">TUCO</a> 看不同轨迹对评测行为的互补贡献。</td><td>适合固定预算选集合。多样性本身不能说明每项都有正收益。</td></tr>
+<tr><td>梯度与影响函数</td><td>估计增加某条示范的训练比重后，验证误差或任务回报会怎么变。<a href="https://arxiv.org/abs/2609.10021">RoboDrop</a> 比较局部梯度，<a href="https://arxiv.org/html/2506.19121">CUPID</a> 利用评测轨迹归因。</td><td>适合已有模型。局部变化未必能预测多轮训练，更不能自动代表真机收益。</td></tr>
+<tr><td>混合比例与动态采样</td><td><a href="https://arxiv.org/abs/2611.29873">ProMix</a> 利用小模型和参考模型学习数据域配比。<a href="https://arxiv.org/abs/2611.25398">RefreshGrad</a> 定期重估时间窗口的学习价值。</td><td>无需重新生成就能改变训练曝光。已有池缺少某类接触时，仅靠重采样补不出来。</td></tr>
+<tr><td>直接测量采集收益</td><td><a href="https://arxiv.org/abs/2505.07728">Factored Scaling Curves</a> 分别改变环境因素的数据量，拟合学习曲线，再把预算给预计收益高的组合。</td><td>容易解释，可作非梯度对照。因素和组合过多会推高试验成本。</td></tr>
+<tr><td>元学习与主动生成</td><td><a href="https://arxiv.org/html/2610.19479">MetaGenSim</a> 根据少量目标示范学习评分器，调整生成分布。<a href="https://arxiv.org/html/2611.05368">GUILD</a> 汇总任务内的轨迹归因，分批更新采集预算。</td><td>最接近本研究。需要可信的目标信号，验证集过窄时容易偏向单一情景。</td></tr>
+</tbody></table></div>
+<p><b>现有证据的适用范围。</b> <a href="https://arxiv.org/html/2410.07408">ACDC 图 7</a> 在开柜门任务上发现，DINOv2 筛选优于 CLIP，支持把视觉相似度作为强基线。<a href="https://arxiv.org/html/2610.05407">TUCO §5</a> 在三个真机任务中以相同筛选预算超过随机选择，但评分依赖真实成功记录。<a href="https://arxiv.org/abs/2610.38221">CuraEval</a> 在混合熟练度数据上发现，部分复杂筛选指标不及随机采样。尚不能据此判定哪种方法最适合不同结构的物体。</p></div>
+<div class="block" id="resources"><h3><span class="num">1.6</span>复现成本与真机数据依赖</h3>
+<p>下表只列可定位到具体实验的配置。<b>“0 条”限于该实验新增的目标真机动作示范</b>，不排除真实图像、人类视频、预训练数据或最终真机测试。“未核实”表示未定位到可靠的策略训练卡型或卡数。作者使用的硬件不能视为最低配置。</p>
+<div class="scroll"><table class="papers"><thead><tr><th>实验与原文位置</th><th>真机监督与主要数据量</th><th>硬件与计算环节</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/html/2410.07408">ACDC</a><small>图 5、附录 A</small></td><td>开柜门零样本迁移新增 0 条真机示范。脚本生成训练数据，每种方法另做 20 次真机测试。</td><td>策略训练卡型未核实。附录的 GPU 加速最近邻检索用于资产匹配。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2604.15805">WorldComposer</a><small>附录 B.3、表 13</small></td><td>多样性实验每项固定 50 条真机、50 条近亲示范，共 100 条。</td><td>训练使用 RTX 4090 与 A100，π₀ 标注 A100。采集另报单张 RTX 4090，约 0.6 分钟/条。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2606.28276">SimFoundry</a><small>§5.1–5.2、附录 H、L</small></td><td>零样本组新增 0 条真机示范。另一个评测实验对 3 项较难任务各用 50 条真机示范微调，两组不可合并。</td><td>RTX 3090 用于重建，双遍视频修补约 90 分钟/场景。策略训练卡型未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2609.08339">RoboCousin</a><small>§4.3</small></td><td>桌面近亲对比新增 0 条真机示范。成功仿真轨迹数在 §4.3 正文为每任务每条件 400 条，表 3 图注为每策略 1,000 条，统计口径待确认。</td><td>π₀.₅ 微调 30,000 步，批量 32。训练卡型未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2610.28880">Real2Sem2Real</a><small>实验条件、图 11</small></td><td>合成组从 1 段人类 RGB 示范出发，生成 2,000 条，新增真机动作示范为 0。遥操作对照用 150 条。</td><td>生成前的重建、跟踪、对齐与规划约 25 GPU 分钟。策略训练卡型未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.31098">Real2Worlds2Real</a><small>§4.1、4.2</small></td><td>真机精细操作比较中，ACT 每任务用 60 条真机示范初始化。叠杯多样性实验独立固定 1,000 条仿真示范。</td><td>多样性消融固定使用 Diffusion Policy，训练卡型未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.41502">SimScale</a><small>§II–III、附录 A</small></td><td>新增 0 条真机示范，从 1 条人类在仿真中的示范扩展。超过 5,000 次真机试验用于评测。</td><td>并行适配专家脚本时每个代理分配 1 张 GPU。策略训练卡型及总卡数未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2604.13645">Mechanistic Analysis</a><small>§4、5</small></td><td>目标域每任务 50 条人工示范，源域从 50 条示范合成约 3,000 条。目标域包括真机和受控仿真两种设置。</td><td>策略训练卡型未核实。仿真中隔离视觉差异、物理差异及二者叠加。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2610.05407">TUCO</a><small>§5、附录 C</small></td><td>每任务 10 条成功真机执行记录，同时用于评分和联合训练。从 1,200 条仿真示范选 600 条。获取成功记录的总试次可能更多。</td><td>图像条件 Diffusion Policy，真机与仿真采样比 20∶80。训练卡型未核实。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2610.19479">MetaGenSim</a><small>图 5、元学习实现</small></td><td>每项 10 条真机示范，图 5 使用跨 4 项任务的 800 条仿真探测数据。另做每任务 20 次真机评测。</td><td><b>1 × NVIDIA A40</b> 可容纳 BC-RNN 评分器元训练，内层 5 步、批量 64。未据此推断 π₀.₅ 的显存要求。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.05368">GUILD</a><small>表 1、附录 B 与计算开销</small></td><td>4 项真机任务的目标示范分别为 15、30、20、50 条。开放设置另有 20 轮采集，目标集条数不代表总采集成本。</td><td><b>4 × NVIDIA A5000</b>，每轮元梯度与效用估计约 10–15 分钟。真机开放设置的 20 轮闭环约 10–15 小时。</td></tr>
+<tr><td><a href="https://arxiv.org/html/2612.01738">CAST</a><small>表 II、实验设置</small></td><td>4 个任务分别使用 64、51、27、23 次真机动作回放校准有效性。这是执行结果标签，不能按专家示范计数。</td><td><b>4 × NVIDIA L20</b> 训练，单卡部署。目标是筛选可跨域执行的轨迹。</td></tr></tbody></table></div>
+<p class="muted">各项工作分别报告了资产生成、仿真采集或策略训练的开销。不同环节的 GPU 时间不宜直接横向排名。</p></div>
+</div></section>
+<section id="proposal"><div class="wrap"><div class="kicker">02　/　PROPOSED RESEARCH</div><h2>研究方向</h2>
+<div class="quote"><span class="tag">核心研究问题</span>在训练预算固定时，提高某个数字近亲的训练权重，会如何改变策略在原物体、同结构新物体和不同拓扑物体上的表现？哪些结构变化带来正迁移，哪些产生干扰，又该如何据此分配各个近亲的权重？</div>
+<p class="lead">把一组近亲加入训练后，平均成功率可能提高，但其中一些物体上的表现也可能下降。这里关注每个训练物体对不同目标物体的影响，以及这种影响如何随训练配比改变。</p>
+<div class="toc"><a href="#effect">跨物体影响</a><a href="#difference">与已有研究的区别</a><a href="#weights">权重分配</a><a href="#transfer">适用边界</a></div>
+<div class="block" id="effect"><h3><span class="num">2.1</span>同一个训练物体，对不同目标可能有不同价值</h3>
+<p>假设训练集中增加了双抽屉柜的比重，任务始终是拉开指定抽屉。第二个把手可能促使策略学会根据指令选择目标，也可能让策略依赖“总是拉上层”这样的偶然规律。以下是两种机制可能产生的不同后果，均为待验证的假设。</p>
+<div class="tri"><div class="box"><span class="tag">原物体</span><h4>单抽屉原型</h4><p>抓握与拉动经验可以复用。如果原型的示范占比下降，策略也可能失去对原把手位置的精确控制。</p></div>
+<div class="box"><span class="tag">与原型同结构</span><h4>把手偏移的新抽屉</h4><p>若策略学会定位把手，收益可能迁移到新位置。若仅记住上下层的位置规律，迁移收益可能很小。</p></div>
+<div class="box"><span class="tag">与原型不同拓扑</span><h4>未见的多抽屉柜</h4><p>识别指定抽屉的经验可能有益。当目标从上层变为下层，固定选择上层的策略则会出错。</p></div></div>
+<p><strong>判断有益或有害需要明确权重从哪里转移、表现在哪个物体上变化。</strong> 从重复样本中让出份额，与减少稀有抓取示范，可能得到相反结果。若增权后的收益接近零，还要区分已有数据覆盖充分与不同物体上的得失相互抵消。</p></div>
+<div class="block" id="difference"><h3><span class="num">2.2</span>与已有研究的区别</h3>
+<div class="scroll"><table class="papers"><thead><tr><th>相关方向</th><th>已有工作回答了什么</th><th>本研究继续追问什么</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/pdf/2609.18293">FPSA</a>、<a href="https://arxiv.org/html/2611.31098">Real2Worlds2Real</a></td><td>保留功能界面或交互结构，扩展形状和场景分布，可以改善部分任务的泛化。</td><td>同样保留功能的变体为何收益不同？局部接触面改变与非接触部件增减，哪一种更能解释迁移差异？</td></tr>
+<tr><td><a href="https://arxiv.org/html/2606.28276">SimFoundry</a>、<a href="https://arxiv.org/html/2609.08339">RoboCousin</a>、<a href="https://arxiv.org/html/2611.41502">SimScale</a></td><td>生成可操作的多样物体，适配专家动作或比较整组近亲带来的收益。</td><td>在专家都能成功操作的物体中，提高哪一类的比重会改善原型表现，哪一类只对新结构有益？</td></tr>
+<tr><td><a href="https://proceedings.mlr.press/v306/lei26d.html">Lei 等，Mechanistic Analysis</a></td><td>从表征对齐与动作重加权解释仿真和真实数据共同训练的效果。</td><td>在物体层面，哪些结构差异改变接触动作？策略能否从观测判断何时需要切换动作？</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.05368">GUILD</a>、<a href="https://arxiv.org/html/2610.05407">TUCO</a>、<a href="https://arxiv.org/html/2610.19479">MetaGenSim</a></td><td>已有方法按含物体配置的任务汇总归因、兼顾样本互补性，或用元学习调整仿真生成分布。</td><td>保留每个目标物体的收益与损失，能否解释同一近亲在不同目标上的相反作用，并据此调整配比？</td></tr>
+</tbody></table></div>
+<div class="note"><b>研究定位。</b> 物体筛选、数据归因和元学习加权已有直接先例。本研究拟解释哪些结构变化会引起跨物体的促进或干扰，以及这些影响能否指导权重分配。若只报告加权后的平均成功率，就难以回答这个问题。</div></div>
+<div class="block" id="weights"><h3><span class="num">2.3</span>如何从跨物体影响推导训练权重</h3>
+<p>权重表示某个近亲的示范在策略训练中占多大比重。对训练物体 <i>i</i> 和目标物体 <i>j</i>，关心的是从当前混合数据中按比例让出一小部分份额给 <i>i</i> 后，策略操作 <i>j</i> 的成功率变化。将所有目标的变化并列，就能区分普遍受益、收益集中和目标间冲突。</p>
+<p>如果部署以原型为主，优先考虑能改善原型且保留其他能力的近亲。如果需要操作多类柜体，稀有结构上的改善也应计入收益。某类示范在占比低时可能补足经验，在占比高时可能挤占其他数据，因此同一物体的合适权重会随已有配比变化。</p>
+<p><strong>候选方法。</strong> 数据归因与影响函数可估计各组示范对不同目标验证损失的局部影响。元学习可利用这些信息和物体结构特征，根据目标表现学习训练配比。验证损失的改善能否预测闭环操作成功率，以及训练权重能否用于决定下一批生成量，仍是两个独立问题。</p></div>
+<div class="block" id="transfer"><h3><span class="num">2.4</span>权重的适用边界</h3>
+<p><strong>跨模型已有正面证据，跨机械臂的同一套价值排序仍需验证。</strong> <a href="https://arxiv.org/html/2610.19479">MetaGenSim 表 2</a> 将 BC-RNN 学出的生成分布用于 π₀.₅，完整任务成功次数从均匀生成的 30/80 提高至 52/80。作者还报告，直接把 Diffusion Policy 放入元学习内层时，评分分布趋平。代理模型的选择本身会改变评分结果。</p>
+<p>夹爪宽度决定能否伸入把手，摄像机视角决定能否区分相邻抽屉。更换机械臂或观测条件后，同一批物体的价值排序可能改变。<a href="https://arxiv.org/html/2609.08339">RoboCousin</a> 的跨平台部署与 <a href="https://arxiv.org/html/2606.28276">SimFoundry</a> 的多策略结果，均未直接验证一套固定的物体权重能否跨机械臂复用。</p>
+<p class="muted">目标真机示范稀缺时，仿真物体可提供学习权重的反馈。由此得到的排序描述仿真中的迁移关系，真实物体上的收益仍需真机证据支持。</p></div>
+</div></section></main>
+<footer class="wrap">文献截至 2026 年 12 月 13 日。正文按研究问题选取代表性论文，包含预印本及早期基础工作。研究方向中的机制与预期影响均为待验证假设。页面可离线阅读，文内链接指向论文或代码。<a href="#top">返回页首</a></footer>
+<script>
+const labels=['仅原型','2 个近亲','4 个近亲','8 个近亲','全部资产'];
+const data=[
+[[87,86,85,73,71,8],[85,80,72,69,53,7],[81,67,63,61,7,3],[84,73,71,65,63,62],[73,68,58,51,6,1]],
+[[87,91,89,80,85,10],[85,86,95,93,83,10],[92,73,75,86,8,12],[86,78,81,82,78,72],[73,80,79,79,12,12]],
+[[81,80,78,56,84,14],[60,61,88,84,65,13],[91,76,71,73,16,14],[90,84,86,69,81,66],[76,67,82,81,16,10]],
+[[38,36,45,30,32,17],[37,35,41,42,13,11],[79,32,20,23,15,8],[97,88,94,74,90,62],[81,75,84,80,8,15]]];
+const el=id=>document.getElementById(id);
+function graph(){const idx=el('target').selectedIndex,arr=data[idx],avg=arr.map(a=>a.reduce((s,n)=>s+n,0)/a.length);
+el('bars').innerHTML=avg.map((v,i)=>'<div class="row"><span>'+labels[i]+'</span><div class="rail"><i style="width:'+v+'%"></i></div><b>'+v.toFixed(1)+'%</b></div>').join('');
+el('chartnote').textContent='从 2 个近亲换为 4 个，均值下降 '+(avg[1]-avg[2]).toFixed(1)+' 个百分点。8 个近亲组的均值为 '+avg[3].toFixed(1)+'%，全部资产组为 '+avg[4].toFixed(1)+'%。';
+el('raw').innerHTML='<p>测试物体与原型的 DINO 特征距离为 '+[0,9.42,14.97,17.6][idx]+'。</p>'+arr.map((a,i)=>'<div>'+labels[i]+'　'+a.join('　')+'</div>').join('');}
+el('target').onchange=graph;graph();
+function mark(){const second=el('proposal').getBoundingClientRect().top<125;document.querySelectorAll('nav a').forEach((a,i)=>a.classList.toggle('on',i===(second?1:0)))}
+addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
