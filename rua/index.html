@@ -205,6 +205,11 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
 .result{display:flex;flex-wrap:wrap;gap:4px 14px;line-height:1.6;margin:0 0 8px}
 .result b{color:var(--accent-deep)}
 .result span{font-size:15px}
+.direction{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap;margin:0 0 10px}
+.direction span{font-size:.94rem;font-weight:600;color:var(--accent-deep)}
+#mirror{font-weight:550;font-size:14px;line-height:1.45;padding:5px 10px;background:#fff;border:1px solid #adc0df;color:var(--accent-deep);border-radius:4px}
+#mirror:hover:enabled{background:#ecf3ff;border-color:#537cb2}
+#mirror:disabled{cursor:default;color:var(--quiet);border-color:var(--rule)}
 .paired{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:center;margin:25px 0 32px}
 .pairlegend h3{margin-bottom:8px}
 .pairlegend p{font-size:.95rem}
@@ -324,7 +329,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
  .bar{position:static;background:white}
  .bar .wrap{display:flex;min-height:40px;padding:0}
  .brand em{display:inline}
- .bar,.print,.switch,.download,.footrow,#limit,summary:after{display:none!important}
+ .bar,.print,.switch,.download,.footrow,#limit,.direction,summary:after{display:none!important}
  .hero{display:block;padding:0 0 15px}
  .kicker{font-size:8.25pt}
  h1{font-size:22pt;line-height:1.4;margin:8px 0}
@@ -442,7 +447,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
  <div class="wrap">
   <a class="brand" href="#top" aria-label="回到文章开头"><span>机器人学习研究计划</span><em lang="en">ROBOT LEARNING</em></a>
   <nav aria-label="文章目录">
-   <a href="#questions">问题</a><a href="#training">策略</a><a href="#generation">生成</a><a href="#measure">度量</a><a href="#schedule">调度</a><a href="#test">实验</a><a href="#papers">文献</a><a href="#pilot">附录</a>
+   <a href="#questions">问题</a><a href="#training">策略</a><a href="#generation">生成</a><a href="#measure">多样性</a><a href="#schedule">训练调度</a><a href="#test">实验</a><a href="#papers">文献</a><a href="#pilot">附录</a>
   </nav>
   <button class="print" id="print" type="button" aria-label="打印完整研究方案或另存为 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/><path d="M16 11.5h2"/></svg>打印全文</button>
  </div>
@@ -453,7 +458,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
    <div class="kicker" lang="en">Robot-use agents &nbsp; / &nbsp; Digital cousins</div>
    <h1><span>有限预算下</span>机器人智能体的训练目标选择</h1>
    <p class="subtitle">基于数字表亲的物体生成与操作策略迁移</p>
-   <div class="abstract"><p><b>摘要</b>有限的训练预算可以用于提高定位精度、学习新的抓取方式，或学习何时改变整段操作。我们提出根据机器人在未见物体上的表现，定向生成保留任务目标的物体变体，并用少量对照训练估计各项能力的迁移收益。我们将比较动态调整训练目标与固定数据配比，检验哪种方法能更快提高陌生物体上的任务成功率。</p></div>
+   <div class="abstract"><p><b>摘要</b>有限的训练预算可以用于提高定位精度、学习新的抓取方式，或学习何时改变整段操作。物体的运动学差异可以量化，但相同幅度的结构变化可能要求机器人采取不同的操作。本研究拟检验，能否根据当前策略的薄弱环节选择结构变化的方向，并通过少量对照训练判断何时调整生成比例，从而比固定配比更快提高未见物体上的任务成功率。</p></div>
    <figure class="overview">
     <div class="specimens">
       <div class="sample">
@@ -597,7 +602,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
    </div>
   </section>
   <section class="chapter" id="generation" aria-labelledby="generationTitle">
-   <aside class="side"><span class="index">03</span><b>定向生成</b><span class="mono" lang="en">Generation</span></aside>
+   <aside class="side"><span class="index">03</span><b>变体生成</b><span class="mono" lang="en">Generation</span></aside>
    <div class="body">
     <h2 id="generationTitle">语言模型提出结构与动作，Python 批量生成实例</h2>
     <p class="intro">先判断已有模板能否表达训练目标。若只需移动物体、修改净空或微调转轴，直接用 Python 采样。若缺少新的连接关系、接触方式或动作顺序，再调用具备视觉与代码推理能力的大语言模型（LLM），让它设计一个可复用的模板。</p>
@@ -652,13 +657,15 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
    </div>
   </section>
   <section class="chapter" id="measure" aria-labelledby="measureTitle">
-   <aside class="side"><span class="index">04</span><b>多样性度量</b><span class="mono" lang="en">Metrics</span></aside>
+   <aside class="side"><span class="index">04</span><b>多样性调度</b><span class="mono" lang="en">Diversity</span></aside>
    <div class="body">
-    <h2 id="measureTitle">用运动学距离控制变化幅度，用可行操作确定方向</h2>
-    <p class="intro"><a href="https://arxiv.org/html/2609.33931v1">ArticulateArena: A Metric for Articulated Kinematics</a> 给出关节和运动树的比较方法。本方案把它用作生成时的筛选条件。方向来自当前失败的决策，例如“同一抓姿转不到目标位置，需要松开再抓”。距离只约束候选与母版相差多远。</p>
+    <h2 id="measureTitle">结构差异可以量化，能否据此定向生成训练样本？</h2>
+    <p class="intro"><a href="https://arxiv.org/html/2609.33931v1">ArticulateArena</a> 已给出量化关节和运动树差异的方法。它能衡量物体的运动方式相差多大。即使两个变体与母版的距离相同，它们对机器人提出的操作要求也可能不同。</p>
+    <p>本研究将<strong>结构多样性调度</strong>定义为随训练进度调整下一批物体中各类结构变化的比例。要检验的是，在变化幅度相当时，能否根据当前策略的薄弱环节，选对要改的部件、关节和变化方向，使更多样本涉及目标决策，并提高未见物体上的成功率。</p>
     <div class="block">
-     <h3>关节的距离</h3>
-     <p>对同一参考姿态下的有界单自由度关节，用运动旋量 ξ 表示转动和移动，用行程上下限得到两个端点 <i>z</i><sup>−</sup> 和 <i>z</i><sup>+</sup>。分别按同序、交换顺序匹配两对端点，取较小的联合距离。这样，反转轴向并同步对调限位不会被计为新机构。</p>
+     <h3>单个变体的变化幅度与整批物体的多样性</h3>
+     <p>对单个变体，计算它相对母版的关节距离 <i>E</i>，多关节物体用运动树距离 <i>E</i><sup>tree</sup>。对一批变体，本方案另统计同一母版内变体两两之间的平均距离，以及各类结构编辑的占比。整体摆位不同的同一物体只计一次。</p>
+     <p>以行程上限为 120° 的旋钮为例。在两批外形各异、转轴相同的旋钮中，第一批的上限都改成 90°，第二批一半改成 90°、一半改成 150°。两批相对母版的距离都为 π/6，但只有第二批覆盖了缩短和延长两个方向。若当前目标是学习换抓，还要确认哪些变体确实需要换抓。</p>
     </div>
     <figure class="knob" id="knobFig">
      <div class="dial">
@@ -682,14 +689,16 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
      <div class="calc">
       <label for="limit">旋钮的行程上限 <output id="angle" for="limit">150°</output></label>
       <input type="range" id="limit" min="60" max="180" value="150" step="5" aria-label="改变旋钮的行程上限，单位度">
-      <div class="result" role="status"><b id="dist">关节距离 E = 0.524</b><span id="effect">超出单次夹持范围 30°，应检查换抓能否完成。</span></div>
+      <div class="direction"><span id="signedEdit">相对母版延长 30°</span><button type="button" id="mirror" aria-controls="limit angle dist effect">切换到等距离的 90°</button></div>
+      <div class="result" role="status"><b id="dist">关节距离 E = 0.524</b><span id="effect">超出单次夹持范围 30°，需验证换抓是否可行。</span></div>
       <p class="small">母版为 0° 至 120°。假设机器人单次夹持最多连续转过 120°，松手后旋钮可停留在原位，任务是将旋钮转到机械止挡。</p>
      </div>
-     <figcaption><b>图 3　相同的距离可以跨向不同的操作条件。</b>上限改为 90° 或 150°，关节距离均为 π/6。只有后者超出假设的连续转动范围。此处转轴通过坐标原点，使用固定权重的未压缩距离，角度以弧度代入。算例不代表真实夹爪极限。</figcaption>
+     <figcaption><b>图 3　相同的关节距离可以对应不同的操作要求。</b>上限改为 90° 或 150°，关节距离均为 π/6。只有后者超出假设的连续转动范围。此处转轴通过坐标原点，使用固定权重的未压缩距离，角度以弧度代入。算例不代表真实夹爪极限。</figcaption>
     </figure>
     <details>
-     <summary>计算约定与多关节扩展</summary>
+     <summary>关节距离、运动树距离与批内多样性的计算</summary>
      <div class="detail">
+      <p>对同一参考姿态下的有界单自由度关节，用运动旋量 ξ 表示转动和移动，用行程上下限得到两个端点。分别按同序、交换顺序匹配两对端点，取较小的联合距离。反转轴向并同步变换限位不会被计为新的运动方式。</p>
       <p>采用 <a href="https://arxiv.org/html/2609.33931v1">ArticulateArena §4，式 (5)、(6)、(9)</a>。在共同的物体坐标系和参考状态下定义 ξ = (ω, v)，端点为关节上下限乘以 ξ。轴线位置进入旋量的线速度项。所有候选使用相同的米、弧度单位和固定的逆长度权重 α。</p>
       <div class="equation">
        <p class="math">z<sup>±</sup> = ℓ<sup>±</sup> ξ　　 ‖Δz‖<sub>α</sub>² = ‖Δω‖² + α² ‖Δv‖²</p>
@@ -698,6 +707,11 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
       </div>
       <p>关节增删时，采用运动树距离 E<sup>tree</sup>。替换成本为两个关节的距离，收缩或扩展成本为该关节到固定关节的距离，取总代价最小的编辑序列。刚性焊接边可零成本收缩，所以刚性杯增加把手仍需另外记录部件变化。无界转动使用原文的径向紧化版本，单独标定距离分布。</p>
       <p>保持参考零位，先剔除物体在世界坐标中的整体位姿变化。固定关节规格时，初始锁止状态变化可使距离为零。接触阻挡、联锁逻辑和可观测性需另测，不能由关节树推断。</p>
+      <p><b>本研究拟采用的批内统计量。</b>同一母版下有 <i>n</i> 个物体实例，记 <i>d</i> 为对该组统一采用的关节或运动树距离。对所有不同实例的无序配对求平均，再对母版等权汇总。少于两个实例的母版单列，重复的摆位和演示不计入实例数。</p>
+      <div class="equation">
+       <p class="math">D<sub>kin</sub>(B) = 2 ∑<sub>i &lt; j</sub> d(x<sub>i</sub>, x<sub>j</sub>) / [n(n − 1)]</p>
+       <p class="small">该量描述批内的运动学差异。另报关节替换、部件增删、限位调整等操作的分布，避免少数极端变体抬高均值。生成方向与训练收益需分别验证。</p>
+      </div>
      </div>
     </details>
     <div class="block">
@@ -710,11 +724,12 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
      <p>例如，无锁盒允许直接开盖，也可能允许先拨一下空闲滑扣再开盖。锁止后，第二条路径仍能成功。这时只有直接开盖失效。若要检验按需解锁，还应报告无锁时的冗余动作和调用成本。</p>
     </div>
     <div class="block">
-     <h3>由评价指标反向引导生成</h3>
-     <p>在训练池内按任务和机构分别标定距离分布，固定近、中、远三个分位区间。将“距离区间 × 旧策略是否仍可行 × 所需新步骤”作为候选分组。根据上一轮的单位成本收益选组，库中缺少对应结构时才请求 LLM 补充。</p>
-     <p><b>可直接求解的例子。</b>在图 3 中，若希望 E 落在 0.4 至 0.6 之间，行程上限有两段可选范围，约为 85.6° 至 97.1° 和 142.9° 至 154.4°。若训练目标是换抓，就在后一段采样，并用前一段作等距离对照。两侧都要验证能否转到止挡。</p>
-     <p><b>需要搜索的例子。</b>选中“中距离、直接翻盖失效、需要解锁”后，固定目标区间中心 <i>r</i>。Python 在模板的合法参数范围内搜索，使运动树距离与目标的偏差 |E<sup>tree</sup> − r| 尽量小。先剔除不满足动作条件的实例，再优先保留与已有样本重复最少的候选。若没有可行解，记录空组并转向其他候选。</p>
-     <p class="note">刚性杯只用几何与操作集合分组。几何量记录杯径与有效开度之比、把手净空与指厚之比。拓扑量记录部件增删和连接编辑。功能验证覆盖抓取、搬运和目标放置，另记外观、动力学和摆位。四类信号分开报告。</p>
+     <h3>如何检验结构变化是否有指向性</h3>
+     <p><b>确定方向。</b>先用独立探测集定位具体错误。例如，模型能完成一次转动，却在到达腕部极限后停止。此时将“到达极限后换抓并继续转动”设为待验证的训练目标，再检查延长旋钮行程能否提高这类决策的出现率。</p>
+     <p><b>匹配幅度。</b>图 3 中，若限定 <i>E</i> 在 0.4 至 0.6 之间，行程上限有两段可选范围，约为 85.6° 至 97.1° 和 142.9° 至 154.4°。对同一距离成对采样，一侧缩短，另一侧延长。对更换关节或增加锁扣这类离散编辑，则由 LLM 提出部件和连接方案，Python 搜索距离相近的候选，再用独立执行器验证动作要求。</p>
+     <p><b>检验定向生成。</b>在相同母版、距离分布和提议预算下，比较随机选择方向与根据策略缺口选择方向。以换抓为例，只有任务可完成，且给定策略库中的所有可靠解都需要换抓，才计为命中。命中率以全部生成提议为分母，另报无解、未确认和重复的比例。</p>
+     <p><b>检验训练收益。</b>若命中率提高，再做等成本短训。只有新物体上的目标能力和完整任务表现也改善，才有依据在下一轮提高该方向的生成比例。若只提高命中率，证据仅支持可控制生成内容，能否改善学习仍待验证。</p>
+     <p class="note">刚性杯的结构变化另用杯径与夹爪开度之比、柄内净空与指厚之比、部件和连接编辑量描述。几何、拓扑、运动学和可行操作分别报告。</p>
     </div>
    </div>
   </section>
@@ -722,7 +737,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
    <aside class="side"><span class="index">05</span><b>训练调度</b><span class="mono" lang="en">Scheduling</span></aside>
    <div class="body">
     <h2 id="scheduleTitle">训练目标的选择、饱和判定与自动切换</h2>
-    <p class="intro">每消耗一份固定预算，在独立的泛化探测集上复测一次。探测集按物体母版留出，包含当前目标、替代目标和已学能力。每个目标都用未参与参数更新的新物体衡量。训练损失反映拟合进度，切换阶段的主要依据是留出任务的成功率和进一步训练的收益。</p>
+    <p class="intro"><a href="#measure">多样性调度</a>决定围绕当前目标生成哪类结构、各生成多少。训练调度决定何时切换目标。例如，仍以换抓为目标时，可以调整不同旋钮行程的比例。只有当其他能力更值得投入时，才考虑从换抓转向解锁。每消耗一份固定预算，在按母版留出的独立探测集上复测当前目标、替代目标和已学能力。</p>
     <div class="block">
      <h3>用少量短训估计下一份预算的价值</h3>
      <p>按失败步骤和可恢复性筛选候选。保留一个当前目标、一个最有希望的替代目标和均匀采样对照，定期加入随机候选检查漏选。先给各分支小额相等预算，淘汰明显落后的候选，剩余分支在相同成本节点继续比较。分支从同一模型和优化器状态出发，不回写主线。</p>
@@ -793,7 +808,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
       <thead><tr><th scope="col" style="width:20%">待检验的因素</th><th scope="col" style="width:41%">对照</th><th scope="col">判据</th></tr></thead>
       <tbody>
        <tr><th scope="row">选样依据</th><td data-for="对照">均匀、失败优先、中等成功率、学习进度、开发集选出的最佳固定配比。</td><td data-for="判据">若只优于均匀采样，不能说明估计迁移收益值得额外成本。</td></tr>
-       <tr><th scope="row">关节距离的作用</th><td data-for="对照">相同模板与采样预算，比较随机改动、按距离分层、按距离及决策缺口联合选择。</td><td data-for="判据">比较目标区间命中率、有效策略覆盖及最终成功率，区分几何覆盖与策略收益。</td></tr>
+       <tr><th scope="row">结构变化的指向性</th><td data-for="对照">比较随机改动、只按距离分层、同距离下按策略缺口选方向。另将不同模型的缺口信息打乱，检验方向是否依赖当前策略。</td><td data-for="判据">先比较目标决策命中率，再比较等成本下未见物体的成功率。分别报告批内运动学距离和结构编辑占比。</td></tr>
        <tr><th scope="row">LLM 生成的作用</th><td data-for="对照">人工固定模板加 Python、强模型一次生成模板后固定、按缺口继续提出新结构。</td><td data-for="判据">按相同总成本比较。另在相同模板库上比较重采样与新增实例，分开估计结构扩展和采样的作用。</td></tr>
        <tr><th scope="row">切换时机</th><td data-for="对照">固定周期、只看训练损失、只看验证成功率、验证增益与替代目标联合判断。</td><td data-for="判据">事后打乱相同累计配比的顺序再训练，核对优势是否来自训练时机。</td></tr>
       </tbody>
@@ -850,7 +865,7 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
     <p><b>训练分配。</b><a href="https://arxiv.org/html/2611.05368v1">GUILD</a> 结合候选任务提议和数据归因分配采集量。<a href="https://arxiv.org/html/2612.41437v1">RUA-R1</a> 用技能组的成功率移动平均调节采样。这里将两者作为参照，在同一任务内比较不同物体干预的迁移收益，并检验短训估计能否抵偿探测成本。</p>
     <div class="block">
      <h3>预期贡献与边界</h3>
-     <p>若短训排序能在独立母版上复现，且切换后封存测试表现提高，就有依据用当前策略的能力缺口指导下一轮生成。若最优目标一直相同，固定配比更经济。若运动距离提升了机构覆盖却没有提高迁移成功率，该距离仍可用于控制实验难度，训练分配应更多依赖可行操作与反馈证据。</p>
+     <p>若短训排序能在独立母版上复现，且切换后封存测试表现提高，就有依据用当前策略的能力缺口指导下一轮生成。若最优目标一直相同，固定配比更经济。若按距离采样扩大了机构覆盖，却未提高迁移成功率，该距离仍可用于匹配变化幅度。结构多样性是否足以指导训练分配，需要独立的迁移证据。</p>
      <p>本研究拟估计给定机器人、工具和有限策略库下的相对收益。未搜索到共同抓法，不能证明物理上不存在通用解。仿真上的收益也需要独立的实机验证。</p>
     </div>
     <p class="note">以下按问题列出扩展阅读。链接指向所用论文版本，部分为预印本。本文为研究方案，文中的样本量、阈值和情形推演均为拟议设计。</p>
@@ -1077,13 +1092,21 @@ output{font:600 21px/1.1 var(--mono);color:var(--accent)}
   btn.addEventListener('click',function(){setMode(btn.dataset.modeChoice)});
  });
  var limit=document.getElementById('limit');
+ var mirror=document.getElementById('mirror');
+ mirror.addEventListener('click',function(){
+  limit.value=String(240-Number(limit.value));
+  renderLimit(Number(limit.value));
+ });
  function renderLimit(deg){
   var diff=deg-120, a=deg*Math.PI/180;
   document.getElementById('angle').textContent=deg+'°';
+  document.getElementById('signedEdit').textContent=diff===0?'行程与母版一致':'相对母版'+(diff>0?'延长 ':'缩短 ')+Math.abs(diff)+'°';
+  mirror.textContent=diff===0?'无其他等距行程':'切换到等距离的 '+(240-deg)+'°';
+  mirror.disabled=diff===0;
   document.getElementById('needle').setAttribute('transform','rotate('+(-deg)+' 116 124)');
   document.getElementById('dialArc').setAttribute('d','M213 124 A97 97 0 0 0 '+(116+97*Math.cos(a)).toFixed(3)+' '+(124-97*Math.sin(a)).toFixed(3));
   document.getElementById('dist').textContent='关节距离 E = '+(Math.abs(diff)*Math.PI/180).toFixed(3);
-  document.getElementById('effect').textContent=diff>0?'超出单次夹持范围 '+diff+'°，应检查换抓能否完成。':diff===0?'与母版相同，恰好达到假设的单次转动上限。':'单次夹持仍有 '+(-diff)+'° 余量，需核对路径与碰撞。';
+  document.getElementById('effect').textContent=diff>0?'超出单次夹持范围 '+diff+'°，需验证换抓是否可行。':diff===0?'与母版相同，恰好达到假设的单次转动上限。':'单次夹持仍有 '+(-diff)+'° 余量，需核对路径与碰撞。';
  }
  limit.addEventListener('input',function(){renderLimit(Number(limit.value))});
  renderLimit(Number(limit.value));
