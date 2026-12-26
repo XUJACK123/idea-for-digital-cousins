@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="研究计划。利用数字表亲分离空间参数、关节结构、抓取选择与整体动作变化，以留出成功率和单位成本迁移收益调度机器人智能体训练。">
+<title>有限预算下机器人智能体的训练目标选择｜数字表亲与操作策略迁移研究计划</title>
+<style>
+:root{
+ --paper:#fff;--surface:#fff;--ink:#101a30;--copy:#253144;--quiet:#4c5b73;--faint:#68768a;
+ --rule:#d1d9e6;--accent:#214f9e;--accent-deep:#183c7d;--tint:#f0f5fd;--rust:#9d4216;--warm:#fff6ed;
+ --serif:Georgia,"Noto Serif SC","Songti SC","Source Han Serif SC","STSong",SimSun,serif;
+ --sans:Inter,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+ --wrap:1100px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;color:var(--copy);background:var(--paper);font:16px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:#d8e6ff;color:var(--ink)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#8eaee1}
+a:hover{color:var(--rust);text-decoration-color:currentColor}
+button,summary{font:inherit;cursor:pointer}
+button{color:inherit}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c87039;outline-offset:4px}
+p,ul,ol,h1,h2,h3,h4,blockquote,dl,dd,figure{margin:0}
+strong,b{color:var(--ink);font-weight:650}
+h1,h2,h3,h4{color:var(--ink);line-height:1.45;text-wrap:pretty}
+h1,h2{font-family:var(--serif);font-weight:750}
+h3{font-size:1.24rem;letter-spacing:-.02em;font-weight:660}
+h4{font-size:1.04rem;font-weight:660}
+p+p{margin-top:12px}
+ul,ol{padding-left:1.33em}
+li+li{margin-top:.5em}
+li::marker{color:var(--accent)}
+sub,sup{line-height:0}
+code,.code{font-family:var(--mono);font-size:.89em;overflow-wrap:anywhere;line-height:1.5}
+small,.small{font-size:.88rem;color:var(--quiet);line-height:1.75}
+.wrap{max-width:var(--wrap);margin:auto;width:calc(100% - 96px)}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.98);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:650;font-size:15px;color:var(--ink);white-space:nowrap}
+.brand em{font:500 12px var(--mono);font-style:normal;color:var(--quiet);letter-spacing:.015em;border-left:1px solid var(--rule);padding-left:13px}
+nav{align-self:stretch;display:flex;align-items:stretch;gap:clamp(14px,1.8vw,32px)}
+nav a{color:var(--quiet);text-decoration:none;font-size:14px;display:flex;align-items:center;border-bottom:2px solid transparent;padding-top:2px;white-space:nowrap}
+nav a[aria-current]{color:var(--accent);border-color:currentColor;font-weight:650}
+.print,.bare{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--accent-deep);border:1px solid #c4cee0;background:transparent;padding:7px 13px;font-size:14px;font-weight:550;line-height:1.45;border-radius:6px;text-decoration:none;white-space:nowrap}
+.print:hover,.bare:hover{background:var(--tint);color:var(--accent)}
+.print svg,.bare svg{width:16px;height:16px}
+.hero{padding:54px 0 38px;text-align:center}
+.kicker,.mono,.phase,.figid{font:550 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--accent)}
+.kicker,.fighead,.download,.figfoot,.stephead,.refhead,.footrow{display:flex;align-items:center;gap:14px}
+.kicker{justify-content:center;color:var(--accent);font-size:13px;letter-spacing:.09em}
+h1{font:700 clamp(35px,3.4vw,48px)/1.38 var(--serif);letter-spacing:-.025em;margin:12px 0 8px;text-wrap:balance}
+.subtitle{font-size:clamp(18px,1.6vw,22px);letter-spacing:.045em;color:var(--quiet);line-height:1.6;text-wrap:balance}
+.abstract{max-width:888px;margin:25px auto 0;text-align:left;font-size:17px;line-height:1.95;color:var(--ink)}
+.abstract b{font-size:1em;margin-right:1em;color:var(--accent-deep);letter-spacing:.08em}
+.overview{margin:32px auto 0;max-width:1020px}
+.specimens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sample{background:#f3f6fc;padding:12px 5px 18px;line-height:1.6}
+.sample svg{display:block;width:100%;height:auto;max-width:286px;margin:0 auto 6px}
+.sample b{font-size:16px;color:#090f1f;display:block;font-weight:650}
+.sample span{display:block;color:#26334c;font-size:15px}
+figcaption,caption{color:var(--copy);line-height:1.75;text-align:left;font-size:15px}
+caption{caption-side:top;padding:0 0 9px}
+.overview figcaption{margin:14px 0 0}
+.plate{border:1px solid #d3dfef;overflow:hidden;background:#f1f5fd;border-radius:4px;max-width:570px}
+.fighead{justify-content:space-between;padding:17px 21px 0;gap:8px;position:relative;z-index:1}
+.fighead .figid{font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.fighead span:last-child{font-size:13px;color:#415375}
+.plate svg{width:100%;height:auto;display:block}
+.figfoot{background:#ffffff;border-top:1px solid #d3ddec;display:block;padding:17px 21px 18px}
+.switch{display:flex;align-items:stretch;gap:4px;background:#edf1f8;border:1px solid #d5dfee;padding:3px;border-radius:7px}
+.switch button{flex:1;white-space:nowrap;border:0;background:transparent;font-size:14px;font-weight:500;line-height:1.35;border-radius:5px;padding:8px 5px}
+.switch button[aria-pressed="true"]{color:white;background:var(--accent);font-weight:620}
+.switch button[aria-pressed="false"]:hover{background:#dbe6f9}
+.figfoot p{font-size:.91rem;line-height:1.78;margin-top:12px;min-height:3.56em}
+#pairFig .variant{display:none}
+#pairFig[data-mode="switch"] .m-switch,#pairFig[data-mode="overlap"] .m-overlap,#pairFig[data-mode="same"] .m-same{display:block}
+.chapter{display:grid;grid-template-columns:135px minmax(0,1fr);column-gap:clamp(28px,4vw,60px);padding:52px 0}
+.chapter{border-top:1px solid var(--rule)}
+.side{padding-top:7px;align-self:start}
+.side .index{font:normal 40px/1.1 var(--serif);color:var(--accent);letter-spacing:-.045em;font-variant-numeric:lining-nums}
+.side b{display:block;margin:10px 0 2px;font-size:15px}
+.side .mono{font-size:11px;color:var(--quiet);letter-spacing:.04em}
+.body{min-width:0}
+.body>h2{font-size:clamp(25px,2.32vw,33px);letter-spacing:-.02em;margin:0 0 14px;line-height:1.5;text-wrap:balance}
+.intro{font-size:1.06rem;color:var(--copy);line-height:1.9}
+.block,.body>details,.body>figure,.body>.split,.body>.tablewrap,.body>.callout,.body>.equation,.body>.qlist,.body>.atlas{margin-top:26px}
+.block>p,.block>ul,.block>ol{margin-top:10px}
+.block>h3+*{margin-top:12px}
+.callout{border-left:3px solid var(--accent);background:var(--tint);padding:17px 21px;color:var(--ink);border-radius:0 6px 6px 0;font-size:.96rem}
+.callout.warm{border-color:var(--rust);background:var(--warm)}
+.callout>p+p{margin-top:6px}
+.callout .phase{display:block;margin-bottom:6px}
+.stephead{align-items:baseline;gap:12px;margin-bottom:10px}
+.stephead .phase{font-size:14px;flex-shrink:0}
+.phase{font-size:13px;letter-spacing:.04em;text-transform:none}
+.rust{color:var(--rust)}
+.accent{color:var(--accent)}
+.tablewrap{margin:16px 0 0}
+table{width:100%;border-collapse:collapse;line-height:1.7;font-size:.94rem;text-align:left}
+td,th{vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+th{font-weight:650}
+thead{background:#f2f5fa;color:#223859;font-size:.87rem}
+tbody th{color:var(--ink);font-weight:630}
+tbody td:first-child,tbody th:first-child{padding-left:15px}
+tbody td:last-child{padding-right:10px}
+th small,td small{display:block;font-size:.87em;line-height:1.6;margin-top:4px}
+.note{font-size:.88rem;color:var(--quiet);line-height:1.78;margin-top:12px}
+.pilot{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;margin-top:24px;align-items:center}
+.pilot .block{margin:0}
+.grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid2x2>div{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:15px 16px;position:relative}
+.grid2x2>div:nth-child(1){background:#eef4ff;border-color:#b7cbe9}
+.grid2x2>div:nth-child(4){background:#f8ede2;border-color:#e4c9ae}
+.grid2x2 .mini{font-size:13px;color:var(--quiet);line-height:1.55}
+.grid2x2 b{font-size:18px;display:block;margin-top:5px;font-weight:650}
+.grid2x2 b span{font:600 14px var(--mono);padding-right:6px}
+.grid2x2 small{font-size:13px;display:block;line-height:1.6;margin-top:4px}
+.download{justify-content:space-between;border:1px solid var(--rule);background:var(--surface);border-radius:7px;padding:16px 19px;margin-top:20px;flex-wrap:wrap}
+.download small{display:block;margin-top:3px;font-size:13px}
+details{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:0}
+details+details,.body>details+details{border-top:0;margin-top:0}
+summary{display:flex;list-style:none;align-items:center;gap:14px;padding:16px 1px;line-height:1.55;color:var(--accent-deep);font-weight:610;font-size:.97rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 21px/1 var(--mono);margin-left:auto;color:var(--accent)}
+details[open]>summary::after{content:"−"}
+summary:hover{color:var(--accent)}
+.detail{padding:0 12px 19px 1px;font-size:.95rem}
+.detail dl dt{font-weight:640;color:var(--ink)}
+.detail dl dd+dt{margin-top:12px}
+.qlist{border-top:2px solid var(--ink)}
+.qitem{padding:20px 0;display:grid;grid-template-columns:68px 1fr;gap:12px;border-bottom:1px solid var(--rule)}
+.qitem h3{font-size:1.13rem;line-height:1.65;font-weight:660;margin-bottom:5px}
+.qitem p{font-size:.95rem;line-height:1.77}
+.qitem .phase{padding-top:5px;letter-spacing:.02em;font-size:14px}
+.qitem .test{margin-top:6px;color:var(--quiet)}
+.qitem .test b{color:var(--accent)}
+.equation{background:#f5f7fb;padding:18px 23px;border:1px solid #d8dfed;border-radius:7px}
+.math{font:italic 1.17rem/1.8 Georgia,var(--serif);letter-spacing:.008em;color:var(--ink);overflow-wrap:anywhere}
+.equation p+.math{margin-top:2px}
+.equation .small{margin-top:6px;font-size:.9rem}
+.demobox{margin:25px 0 0;border:1px solid #c2d1e7;border-radius:9px;background:var(--surface);padding:22px 25px}
+.demobox h3{margin-bottom:7px;font-size:1.13rem}
+.demobox .stephead{justify-content:space-between;flex-wrap:wrap;gap:5px}
+.mixgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:17px}
+.mix{border-top:1px solid var(--rule);padding:15px 0 0}
+.mix h4{font-size:15px}
+.dots{display:grid;grid-template-columns:70px repeat(8,1fr) 44px;align-items:center;gap:5px;margin:10px 0;font-size:13px;color:var(--quiet)}
+.dots i{display:grid;place-items:center;color:#7d483a;background:#f3e7de;border:1px solid #e7d3c8;border-radius:4px;max-width:28px;aspect-ratio:1;font:550 14px/1 var(--sans);width:100%}
+.dots i.ok{color:#fff;background:#204c97;border-color:transparent}
+.dots em{font:400 13px var(--mono);text-align:right}
+.mix b{font-size:15px}
+.demobox .note{border-top:1px solid var(--rule);padding-top:12px;margin-top:14px}
+.path{counter-reset:loop;list-style:none;padding:0;margin-top:22px}
+.path li{position:relative;padding:0 0 22px 49px;margin:0;line-height:1.8;font-size:.96rem}
+.path li::before{counter-increment:loop;content:counter(loop);width:30px;height:30px;font:500 14px/30px var(--mono);color:var(--accent);background:#f1f5fc;border:1px solid #91aad4;text-align:center;border-radius:50%;position:absolute;left:0;top:-1px}
+.path li:not(:last-child)::after{content:"";position:absolute;left:16px;top:32px;bottom:0;width:1px;background:#b0c2df}
+.path li:last-child{padding-bottom:0}
+.path li h4{margin-bottom:5px}
+.refrow{display:grid;grid-template-columns:minmax(180px,30%) 1fr;gap:16px;border-top:1px solid var(--rule);padding:13px 0;font-size:.92rem;line-height:1.72}
+.refrow a{font-weight:600;text-decoration:none;line-height:1.6}
+.refrow a::after,a.ext::after{content:" ↗";font-family:var(--sans);font-size:.82em;color:#58739e;white-space:nowrap}
+.refrow a:hover{text-decoration:underline}
+.refrow em{font:400 11px/1.55 var(--mono);display:block;letter-spacing:.015em;color:var(--quiet);margin-top:2px}
+.footrow{border-top:1px solid var(--rule);padding:25px 0 40px;justify-content:space-between;font-size:.83rem;color:var(--quiet)}
+.footrow a{white-space:nowrap}
+.print-only{display:none}
+.body>h2+p+p,.body>p+.block{margin-top:15px}
+p,li{text-wrap:pretty}
+.body p,.body li,.refrow>div,pre{overflow-wrap:anywhere}
+.body>p+details,.body>details+.block{margin-top:20px}
+.body>details+p,.detail>*+p,.body>.block+.note{margin-top:14px}
+.body>.block>.tablewrap{margin-top:18px}
+.body .equation{margin:16px 0;background:#f5f7fb;border:1px solid #d8dfed;border-radius:3px}
+.math{font-family:Cambria,"Times New Roman",var(--serif);font-size:1.19rem}
+.tablewrap{margin-top:20px}
+table.flow{border-top:1.5px solid #192134;border-bottom:1.5px solid #192134}
+thead{background:#f2f5fa;color:#10182a}
+tbody th,tbody td{border-color:#dce2ed}
+tbody tr:last-child>*{border-bottom:0}
+summary{padding:15px 2px}
+.path{margin-top:16px}
+.path li{padding-bottom:19px}
+.path li::before{border:1px solid #91aad4;border-radius:50%;background:#f1f5fc;color:var(--accent-deep)}
+.path li:not(:last-child)::after{background:#b0c2df}
+.choice{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);padding:15px 0 18px}
+.choice .switch{margin:14px 0 0;gap:0;padding:0;border:0;border-radius:3px;overflow:hidden}
+.choice .switch button{font-size:15px;padding:12px 5px;border-radius:2px}
+.case{padding:20px 14px 0}
+.case h4{font-size:1.07rem;line-height:1.6}
+.case h4 span{display:inline-block;color:var(--accent);font:600 .9rem/1.2 var(--mono);padding-right:12px;margin-right:12px;border-right:1px solid #bac7da}
+.case .chain{color:var(--accent-deep);font-weight:600;margin-top:8px}
+.case p+p{margin-top:7px}
+.case .note{color:#34445d}
+.spec{padding:15px 18px;background:#f3f6fb;font:14px/1.65 var(--mono);border:1px solid var(--rule);white-space:pre-wrap;word-break:break-word;color:#1e335a}
+.spec code{font-size:inherit}
+.knob{display:grid;grid-template-columns:30% minmax(0,1fr);column-gap:30px;padding:23px 24px 18px;align-items:center;border:1px solid #c9d5e7;background:#fbfcff}
+.knob figcaption{grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.dial svg{display:block;width:100%;height:auto;max-width:251px;margin:auto}
+.calc label{font-weight:650;color:var(--ink);display:flex;align-items:baseline;justify-content:space-between}
+output{font:600 21px/1.1 var(--mono);color:var(--accent)}
+#limit{display:block;width:100%;height:22px;margin:9px 0 14px;accent-color:#214f9e;cursor:pointer}
+.result{display:flex;flex-wrap:wrap;gap:4px 14px;line-height:1.6;margin:0 0 8px}
+.result b{color:var(--accent-deep)}
+.result span{font-size:15px}
+.paired{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:center;margin:25px 0 32px}
+.pairlegend h3{margin-bottom:8px}
+.pairlegend p{font-size:.95rem}
+.pairlegend .note{font-size:.89rem}
+#papers .block{margin:26px 0 16px}
+.footrow{margin-top:12px}
+
+@media(max-width:1080px){
+ .wrap{width:calc(100% - 68px)}
+ .brand em{display:none}
+ .chapter{grid-template-columns:115px minmax(0,1fr);column-gap:32px}
+ .pilot{gap:20px}
+ .grid2x2>div{padding:11px}
+}
+@media(max-width:900px){
+ .wrap{width:calc(100% - 56px)}
+ .bar .wrap{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-top:10px}
+ .brand em{display:inline}
+ nav{grid-column:1/-1;grid-row:2;gap:12px;min-height:43px;justify-content:space-between}
+ .hero{padding:40px 0 30px}
+ h1{font-size:clamp(32px,4.3vw,40px)}
+ .abstract{font-size:16px}
+ .sample span{font-size:14px}
+ .paired{grid-template-columns:1.25fr 1fr;gap:20px}
+ .chapter{display:block;padding:44px 0 48px}
+ .side{display:flex;align-items:center;gap:10px;padding:0;margin:0 0 14px}
+ .side .index{font:550 14px var(--mono);letter-spacing:.04em}
+ .side b{font-size:14px;margin:0;color:var(--accent)}
+ .side .mono{border-left:1px solid #b2bfd5;padding-left:11px}
+ .dots{grid-template-columns:52px repeat(8,1fr) 36px;gap:4px}
+ html{scroll-padding-top:102px}
+}
+@media(max-width:690px){
+ body{font-size:15.5px;line-height:1.8}
+ .wrap{width:calc(100% - 40px)}
+ .brand{font-size:14px;gap:8px}
+ .brand em{display:none}
+ .print{padding:7px 9px;font-size:13px}
+ nav{gap:0}
+ nav a{font-size:13px}
+ .hero{padding:30px 0 27px}
+ h1{font-size:clamp(22px,6.93vw,33px);line-height:1.45;margin:10px auto 8px;letter-spacing:-.025em}
+ h1>span{display:block}
+ .body>h2{overflow-wrap:break-word}
+ .subtitle{font-size:clamp(14px,4vw,17px)}
+ .subtitle{letter-spacing:.01em}
+ .kicker{font-size:11px;letter-spacing:.045em}
+ .abstract{margin-top:17px;font-size:15.5px;line-height:1.85}
+ .overview{margin-top:20px}
+ .specimens{grid-template-columns:1fr;gap:5px}
+ .sample{display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);text-align:left;padding:6px 13px 6px 2px;gap:0 8px}
+ .sample svg{grid-row:1/3;align-self:center;max-width:195px;margin:auto}
+ .sample b{align-self:end;font-size:15px}
+ .sample span{align-self:start;font-size:14px}
+ .paired{grid-template-columns:1fr;gap:20px}
+ .paired .plate{margin:auto;width:100%}
+ .knob{display:block;padding:14px 16px}
+ .dial svg{max-width:201px}
+ .knob .calc{margin-top:10px}
+ .choice .switch{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+ .choice .switch button{font-size:14px}
+ .case{padding:15px 0 0}
+ .spec{font-size:12px;padding:12px 10px}
+ figcaption,caption{font-size:14px}
+ .fighead{padding:12px 13px 0}
+ .fighead .figid{font-size:10px}
+ .fighead span:last-child{font-size:12px}
+ .figfoot{padding:13px}
+ .figfoot p{font-size:14px}
+ .switch button{padding:10px 2px;font-size:13px}
+ .chapter{padding:36px 0 39px}
+ .body>h2{font-size:clamp(25px,6vw,31px);line-height:1.45}
+ .intro{font-size:1rem}
+ .block,.body>details,.body>figure,.body>.split,.body>.tablewrap,.body>.callout,.body>.equation,.body>.qlist,.body>.atlas{margin-top:20px}
+ .body>details+details{margin-top:0}
+ .pilot,.mixgrid,.split{grid-template-columns:1fr;gap:18px}
+ .grid2x2>div{padding:14px}
+ .pilot{margin-top:20px}
+ .callout,.equation,.download,.prose,.demobox{padding:16px}
+ .download{gap:12px}
+ .qitem{grid-template-columns:1fr;gap:5px;padding:15px 0}
+ .qitem .phase{font-size:13px;padding:0}
+ .qitem h3{font-size:1.06rem}
+ .stephead{gap:8px;flex-wrap:wrap}
+ h3{font-size:1.13rem}
+ table.flow,table.flow tbody,table.flow tr,table.flow td,table.flow th{display:block;width:100%}
+ table.flow thead{display:none}
+ table.flow tr{border-top:1px solid var(--rule);padding:13px 0}
+ table.flow tr:last-child{border-bottom:1px solid var(--rule)}
+ table.flow tbody th{border:0;padding:0 0 5px;font-size:1rem;color:var(--accent-deep)}
+ table.flow tbody td{padding:2px 0;border:0}
+ table.flow td[data-for]:before{content:attr(data-for)"  ";font-size:.86rem;color:var(--quiet);font-weight:620}
+ table.flow tbody th>small{display:inline;margin-left:9px}
+ .refrow{grid-template-columns:1fr;gap:4px;font-size:.92rem}
+ .refrow em{display:inline;margin-left:10px}
+ .path li{padding-left:42px}
+ .dots{grid-template-columns:48px repeat(8,1fr) 30px;gap:4px;font-size:12px}
+ .footrow{align-items:baseline}
+ .math{font-size:1.07rem}
+}
+@media(max-width:400px){
+ .wrap{width:calc(100% - 30px)}
+ nav a{font-size:12px}
+ .grid2x2>div{padding:10px}
+ .grid2x2 b{font-size:16px}
+ .stephead h3{font-size:17px}
+ .fighead .figid{letter-spacing:0;font-size:9px}
+ .switch button{font-size:12px}
+ .dots{gap:3px;grid-template-columns:44px repeat(8,1fr) 27px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:16mm 16mm 17mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{font-size:10pt;line-height:1.65;background:white}
+ .wrap{width:100%;max-width:none}
+ .bar{position:static;background:white}
+ .bar .wrap{display:flex;min-height:40px;padding:0}
+ .brand em{display:inline}
+ .bar,.print,.switch,.download,.footrow,#limit,summary:after{display:none!important}
+ .hero{display:block;padding:0 0 15px}
+ .kicker{font-size:8.25pt}
+ h1{font-size:22pt;line-height:1.4;margin:8px 0}
+ h1>span{display:inline}
+ .subtitle{font-size:12.5pt}
+ .abstract{margin:12px auto 0;font-size:10pt;line-height:1.8}
+ .overview{margin-top:15px}
+ .overview figcaption{margin-top:8px}
+ .specimens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .sample{display:block;text-align:center;padding:8px 0}
+ .sample svg{max-width:190px;margin:auto}
+ .sample b{font-size:10pt}
+ .sample span,caption,figcaption,.stephead .phase,.phase,.result span{font-size:9pt}
+ .stephead{margin-bottom:6px}
+ .choice{break-inside:auto;padding:10px 0}
+ .case,.case[hidden]{display:block!important;break-inside:avoid;padding:10px 0 0}
+ .case h4{font-size:10.5pt}
+ .case .chain,.case p+p{margin-top:3px}
+ .case .chain{font-size:9.5pt}
+ .case h4 span{font-size:9pt}
+ .knob{display:grid;grid-template-columns:28% 1fr;gap:10px 16px;padding:12px}
+ .knob figcaption{margin:0;padding-top:8px}
+ .knob output{font-size:12pt}
+ .paired{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;break-inside:avoid;margin:12px 0 15px}
+ .pairlegend p,.pairlegend p.note{font-size:9pt}
+ .intro{font-size:10.25pt;line-height:1.66}
+ .spec{font-size:8pt;line-height:1.38;padding:9px;break-inside:avoid}
+ .path li{padding:0 0 8px 36px}
+ .path li::before{width:22px;height:22px;font:500 10pt/22px var(--mono)}
+ .path li:not(:last-child)::after{left:12px;top:24px}
+ .grid2x2>div{padding:7px}
+ .grid2x2 b,.grid2x2 b span{font-size:10.5pt}
+ .grid2x2 small,.grid2x2 .mini{font-size:8.25pt}
+ .demobox{margin-top:12px}
+ .demobox h3,.mix h4,.mix b{font-size:10pt}
+ .dots{grid-template-columns:44px repeat(8,1fr) 31px;font-size:8pt;gap:3px}
+ .dots i,.dots em{font-size:8pt}
+ .body>h2,.body>h3,caption{break-after:avoid}
+ .body>.block,.body>details,.body>.tablewrap{margin-top:14px}
+ .body>details+details{margin-top:0}
+ .detail{padding-bottom:12px}
+ .callout,.math,.equation{margin:10px 0}
+ p+p,.block>p,.body>h2+p+p{margin-top:7px}
+ .fighead{padding:8px 12px 0}
+ .figfoot{padding:7px 11px}
+ .figfoot p{min-height:0;margin:0;font-size:9pt}
+ .chapter{display:block;padding:20px 0}
+ .side{display:flex;gap:12px;align-items:center;margin:0 0 8px;padding:0}
+ .side .index,.side b{font-size:10pt;margin:0}
+ .body>h2{font-size:16pt;line-height:1.35;margin-bottom:9px}
+ h3,.qitem h3{font-size:12pt}
+ h4,.split>div h3{font-size:11pt}
+ .block,.body>details,.body>figure,.body>.split,.body>.tablewrap,.body>.callout,.body>.equation,.body>.qlist,.body>.atlas{margin-top:15px}
+ .pilot,.split,.mixgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .callout,.equation,.prose,.demobox{padding:11px 14px}
+ table.flow{display:table;font-size:9pt}
+ table.flow thead{display:table-header-group}
+ table.flow tbody{display:table-row-group}
+ table.flow tr{display:table-row}
+ table.flow td,table.flow th,table.flow tbody td,table.flow tbody th{display:table-cell;padding:6px 9px;width:auto;font-size:9pt}
+ table.flow td:before{display:none!important}
+ .qitem{display:grid;grid-template-columns:48px 1fr;padding:10px 0}
+ .side,h2,h3,h4,.stephead,summary,.refhead{break-after:avoid}
+ .split,.pilot,.prose,.callout,.equation,.demobox,figure,.qitem,tr,.refrow,.path li,.mix,.download,.grid2x2{break-inside:avoid}
+ .refrow{grid-template-columns:30% 1fr;gap:15px;padding:8px 0}
+ .math,.prose p{font-size:12pt}
+ .note,.small,.detail,.qitem p,.path li,.refrow,.callout,.split p,.equation .small,summary{font-size:9.4pt}
+ .refrow em{font-size:8pt}
+ .print-only{display:block}
+ summary{padding:8px 0;font-size:10.5pt}
+ p,li{orphans:2;widows:2}
+
+ .hero{padding-bottom:10px}
+ .abstract{margin-top:8px;line-height:1.65}
+ .overview{margin-top:11px}
+ .sample{padding:6px 0}
+ .sample svg{max-width:162px}
+ .overview figcaption{margin-top:6px;line-height:1.6}
+ .tablewrap,.block:has(> .stephead),.pilot,.paired,.choice .case,.body>details>.detail>.equation{break-inside:avoid}
+ .tablewrap{padding-top:1px}
+ .tablewrap table,.tablewrap caption,.tablewrap thead{break-inside:avoid}
+ #questions{padding:10px 0}
+ #questions .side{margin-bottom:4px}
+ #questions .intro,#questions .body>p{font-size:9.7pt;line-height:1.53}
+ #questions .body>h2{font-size:15.5pt;margin-bottom:6px}
+ #questions .qlist{margin-top:8px}
+ #questions .qitem{padding:6px 0}
+ #questions .qitem p{line-height:1.54;font-size:9.2pt}
+ #questions .qitem .test{margin-top:3px}
+ #questions .qitem h3{font-size:10.7pt;line-height:1.42;margin-bottom:3px}
+ #questions .body>p.note{font-size:9pt;margin-top:6px}
+ .choice .case{padding:7px 0}
+ .choice .case+.case{border-top:1px solid var(--rule)}
+ .choice .case p,.choice .case h4{display:inline;font-size:9.5pt;line-height:1.55;margin-right:.5em}
+ .choice .case .chain{display:block}
+ .choice .case h4{font-size:10.25pt}
+ .choice figcaption{break-after:avoid}
+ .choice .case .note{font-size:9pt}
+ .choice{padding:7px 0}
+ .body .equation{margin:9px 0}
+ #test .block:has(table){break-inside:auto}
+ .case .note b{color:var(--accent-deep)}
+ summary,.detail>p:has(+pre){break-after:avoid}
+ .body>details .detail>p:first-child{break-before:avoid}
+ .detail>.refrow:first-child{break-before:avoid}
+ .fighead span:last-child{font-size:8.5pt}
+ .paired .plate{border:1px solid var(--rule)}
+ #pilot .block:has(ol){break-inside:avoid}
+}
+
+</style>
+</head>
+<body id="top">
+<header class="bar">
+ <div class="wrap">
+  <a class="brand" href="#top" aria-label="回到文章开头"><span>机器人学习研究计划</span><em lang="en">ROBOT LEARNING</em></a>
+  <nav aria-label="文章目录">
+   <a href="#questions">问题</a><a href="#training">策略</a><a href="#generation">生成</a><a href="#measure">度量</a><a href="#schedule">调度</a><a href="#test">实验</a><a href="#papers">文献</a><a href="#pilot">附录</a>
+  </nav>
+  <button class="print" id="print" type="button" aria-label="打印完整研究方案或另存为 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/><path d="M16 11.5h2"/></svg>打印全文</button>
+ </div>
+</header>
+<main class="wrap">
+ <article>
+  <header class="hero">
+   <div class="kicker" lang="en">Robot-use agents &nbsp; / &nbsp; Digital cousins</div>
+   <h1><span>有限预算下</span>机器人智能体的训练目标选择</h1>
+   <p class="subtitle">基于数字表亲的物体生成与操作策略迁移</p>
+   <div class="abstract"><p><b>摘要</b>有限的训练预算可以用于提高定位精度、学习新的抓取方式，或学习何时改变整段操作。我们提出根据机器人在未见物体上的表现，定向生成保留任务目标的物体变体，并用少量对照训练估计各项能力的迁移收益。我们将比较动态调整训练目标与固定数据配比，检验哪种方法能更快提高陌生物体上的任务成功率。</p></div>
+   <figure class="overview">
+    <div class="specimens">
+      <div class="sample">
+       <svg viewBox="0 0 310 165" role="img" aria-label="滑盖的开盖方向示意" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#131e31" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M47 141 191 141 252 112 263 120 200 153H66Z" fill="#d8e1f0" stroke="none"/>
+        <path d="M60 93 109 67H243L194 93Z" fill="#d5deeb"/>
+        <path d="M74 89 111 71H228L191 89Z" fill="#8395b3"/><path d="M111 71v18M111 82h93" stroke="#e9f0fb"/>
+        <path d="M60 93H194v51H60Z" fill="#fff"/><path d="M194 93 243 67v51l-49 26Z" fill="#d1deef"/>
+        <path d="M63 137h128l49-26" stroke="#9baece" fill="none"/>
+        <path d="M60 100H194l49-26" fill="none" stroke="#9aa9c2"/>
+        <path d="M60 93H194M109 67H243" stroke="#1b59bd" stroke-width="3"/><path d="M102 87 151 61H285L236 87Z" fill="#c2d8fc"/><path d="M102 87v6H236V87Z" fill="#7aa4e3"/><path d="M236 87 285 61v6l-49 26Z" fill="#5381c4"/><path d="M149 78v-7h29v7" fill="#779dda"/><path d="M153 78v-4h21v4" fill="#c2d8fc"/><path d="M122 40h110m-11-7 11 7-11 7" stroke="#164baf" fill="none" stroke-width="3"/><path d="M60 87 109 61H141M60 87h35" stroke-dasharray="4 4" fill="none" stroke="#6c7d96"/>
+        </g>
+       </svg>
+       <b>(a) 滑盖</b><span>沿导轨推开盒盖</span>
+      </div>
+      <div class="sample">
+       <svg viewBox="0 0 310 165" role="img" aria-label="铰接盖的开盖方向示意" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#131e31" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M47 141 191 141 252 112 263 120 200 153H66Z" fill="#d8e1f0" stroke="none"/>
+        <path d="M60 93 109 67H243L194 93Z" fill="#d5deeb"/>
+        <path d="M74 89 111 71H228L191 89Z" fill="#8395b3"/><path d="M111 71v18M111 82h93" stroke="#e9f0fb"/>
+        <path d="M60 93H194v51H60Z" fill="#fff"/><path d="M194 93 243 67v51l-49 26Z" fill="#d1deef"/>
+        <path d="M63 137h128l49-26" stroke="#9baece" fill="none"/>
+        <path d="M60 100H194l49-26" fill="none" stroke="#9aa9c2"/>
+        <path d="M109 66 82 16H216L243 66Z" fill="#c2d8fc"/><path d="M82 16 86 12H220L216 16Z" fill="#edf4ff"/><path d="M216 16 220 12 247 62 243 66Z" fill="#7aa4e3"/><path d="M118 68h21v-6h-21zm90 0h21v-6h-21z" fill="#426aa9"/>
+        <path d="M104 24h98M109 31h88" stroke="#ffffff" opacity=".8"/><path d="M137 16l-3-6h28l3 6" fill="#709de3"/><path d="M44 85Q36 48 70 25m-13 1 13-1-5 13" stroke="#164baf" stroke-width="3" fill="none"/>
+        </g>
+       </svg>
+       <b>(b) 铰接盖</b><span>抓住前沿，绕轴翻开</span>
+      </div>
+      <div class="sample">
+       <svg viewBox="0 0 310 165" role="img" aria-label="带锁扣的铰接盖的开盖方向示意" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#131e31" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M47 141 191 141 252 112 263 120 200 153H66Z" fill="#d8e1f0" stroke="none"/>
+        <path d="M60 93 109 67H243L194 93Z" fill="#d5deeb"/>
+        <path d="M74 89 111 71H228L191 89Z" fill="#8395b3"/><path d="M111 71v18M111 82h93" stroke="#e9f0fb"/>
+        <path d="M60 93H194v51H60Z" fill="#fff"/><path d="M194 93 243 67v51l-49 26Z" fill="#d1deef"/>
+        <path d="M63 137h128l49-26" stroke="#9baece" fill="none"/>
+        <path d="M60 100H194l49-26" fill="none" stroke="#9aa9c2"/>
+        <path d="M109 66 82 16H216L243 66Z" fill="#c2d8fc"/><path d="M82 16 86 12H220L216 16Z" fill="#edf4ff"/><path d="M216 16 220 12 247 62 243 66Z" fill="#7aa4e3"/><path d="M118 68h21v-6h-21zm90 0h21v-6h-21z" fill="#426aa9"/>
+        <path d="M104 24h98M109 31h88" stroke="#ffffff" opacity=".8"/><path d="M137 16l-3-6h28l3 6" fill="#709de3"/><path d="M44 85Q36 48 70 25m-13 1 13-1-5 13" stroke="#164baf" stroke-width="3" fill="none"/><path d="M108 101h50v14h-50Z" fill="#fce4d0"/>
+        <path d="M133 113V91h15v22Z" fill="#e98951"/><path d="M125 106h12v10h-12Z" fill="#b94f17"/>
+        <path d="M111 125h38m-7-4 7 4-7 4" stroke="#a34110" stroke-width="2.5" fill="none"/>
+        <g font-size="13" text-anchor="middle" font-weight="700" fill="white" stroke="none"><circle cx="93" cy="115" r="10" fill="#a34110"/><text x="93" y="120">1</text><circle cx="28" cy="45" r="10" fill="#164baf"/><text x="28" y="50">2</text></g>
+        </g>
+       </svg>
+       <b>(c) 带锁扣的铰接盖</b><span>解锁、换抓、翻盖</span>
+      </div>
+    </div>
+    <figcaption><b>图 1　开盒任务中的两类决策变化。</b>从 (a) 到 (b)，机器人要改变施力方向和运动路径。从 (b) 到 (c)，机器人还要判断是否先解锁，以及何时切换接触部位。三者都以露出同一取物区域为目标。图示为待验证的设计。</figcaption>
+   </figure>
+  </header>
+  <section class="chapter" id="questions" aria-labelledby="questionsTitle">
+   <aside class="side"><span class="index">01</span><b>研究问题</b><span class="mono" lang="en">Objective</span></aside>
+   <div class="body">
+    <h2 id="questionsTitle">在有限预算下，如何快速、准确地找到当前最值得训练的能力？</h2>
+    <p class="intro">固定机器人、工具、任务指令和最终评测分布。把“训练目标”定义为下一批数据要改善的具体决策。例如，智能体看到锁扣时，能否在提盖前先解锁？相同的开盒失败也可能源于抓点偏差，两个原因需要不同的数据。</p>
+    <p>这里的数字表亲（Digital Cousins）指来自同一物体母版、保留任务语义且至少有一种可靠完成方式的变体。沿用 <a href="https://arxiv.org/abs/2410.07408">ACDC</a> 的思路，我们允许局部可行操作发生变化，并逐个复核任务是否仍可完成。</p>
+    <div class="qlist">
+     <div class="qitem">
+      <span class="phase">RQ1</span><div><h3>少量探测能否识别单位成本迁移收益最高的训练目标？</h3>
+      <p>候选包括校正抓点、切换抓取部位、适应新关节以及重组整体动作。选择器只能使用开发集信息。在预留节点，独立评估者对全部候选做等预算短训，核对选择结果。</p>
+      <p class="test"><b>核心检验</b>　用做出选择前的累计开销量化速度，用所选分支相对最佳分支损失的成功率百分点量化准确性。候选近似并列时也可接受低损失选择。</p></div>
+     </div>
+     <div class="qitem">
+      <span class="phase">RQ2</span><div><h3>同样多的示范，换抓法的样本在哪个阶段更值钱？</h3>
+      <p>在两个固定训练节点各复制同一个模型做等预算短训，测未见杯型上的收益差。允许早期就有用、始终有用、一直无效或造成干扰。</p>
+      <p class="test"><b>核心检验</b>　比较两种训练数据的相对收益随节点如何变化。若始终同一组占优，优先研究固定配比。</p></div>
+     </div>
+     <div class="qitem">
+      <span class="phase">RQ3</span><div><h3>知道当前哪些决策最缺练，能否生成更有用的下一批物体？</h3>
+      <p>让生成器挑选要改的部件、方向与幅度。同预算比较均匀生成、失败优先、按成功率选中等难度、固定最优配比和自适应生成。</p>
+      <p class="test"><b>成败依据</b>　把探测和筛除无效样本的开销也计入预算。若只提高训练杯的成功率，或只赢均匀采样，证据仍然不足。</p></div>
+     </div>
+    </div>
+    <p class="note">RQ2 在白杯放盘任务中隔离一次抓取选择。RQ1 和 RQ3 还将在开盒任务中检验整段动作重组。两类任务分别估计收益，避免把任务本身的难度差当作策略多样性的作用。</p>
+   </div>
+  </section>
+  <section class="chapter" id="training" aria-labelledby="trainingTitle">
+   <aside class="side"><span class="index">02</span><b>策略多样性</b><span class="mono" lang="en">Policy</span></aside>
+   <div class="body">
+    <h2 id="trainingTitle">机器人需要改变哪一层决策</h2>
+    <p class="intro">本研究采用工具型机器人智能体（Robot-Use Agent，RUA）。以 <a href="https://arxiv.org/html/2612.06021v3">Fast-RUA §3</a> 为例，模型根据图像、指令和执行反馈逐轮生成 Python 调用。工具负责执行。移动物体有时只改变调用参数，增加锁扣则可能要求模型先观察、解锁，再切换抓取部位。</p>
+    <p>以 <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a> 为代表的视觉语言动作模型（VLA）直接预测机器人动作，策略选择也能隐含在动作序列中。两类模型都可以使用强化学习，如 <a href="https://arxiv.org/abs/2505.18719">VLA-RL</a>。本研究关注工具接口留给 RUA 的决定，重点检验<strong>改变操作顺序和反馈分支，能否带来超出位姿扰动的迁移收益</strong>。</p>
+    <figure class="choice" id="alternatives">
+     <figcaption><b>图 2　四类训练目标的对照。</b>选择一种变化，查看要改变的决策及核验方式。P、K、G、A 分别标记位置、关节、抓取和整体动作，训练顺序由探测结果决定。</figcaption>
+     <div class="switch" role="group" aria-label="选择训练目标">
+      <button type="button" data-mode-choice="P" id="btnP" aria-controls="modeP" aria-pressed="false">位置参数</button>
+      <button type="button" data-mode-choice="K" id="btnK" aria-controls="modeK" aria-pressed="false">关节替换</button>
+      <button type="button" data-mode-choice="G" id="btnG" aria-controls="modeG" aria-pressed="false">抓取逻辑</button>
+      <button type="button" data-mode-choice="A" id="btnA" aria-controls="modeA" aria-pressed="true">整体动作</button>
+     </div>
+     <div aria-live="polite">
+      <div class="case" id="modeP" role="region" aria-labelledby="btnP" hidden>
+       <h4><span>P</span>移动盒子，保留铰接盖</h4>
+       <p class="chain">重新定位前沿 → 抓取 → 绕轴提盖</p><p>Python 在桌面可用区域内改变位置和朝向。允许重新估计抓点与位姿，复核原步骤能否直接完成任务。</p><p class="note"><b>观察指标</b>　位置误差、首次接触成功率和终局成功率。</p>
+      </div>
+      <div class="case" id="modeK" role="region" aria-labelledby="btnK" hidden>
+       <h4><span>K</span>将滑盖改为铰接盖</h4>
+       <p class="chain">沿导轨推开 → 改为绕后缘转轴翻开</p><p>生成模型提出连接关系、转轴和安装位置。Python 重建盖板、铰链与碰撞体，检查运动范围，并验证两种开法是否都能露出同一取物区。</p><p class="note"><b>观察指标</b>　关节距离、路径选择正确率，以及原路径经重新定位后是否仍然可用。</p>
+      </div>
+      <div class="case" id="modeG" role="region" aria-labelledby="btnG" hidden>
+       <h4><span>G</span>杯身超过有效夹爪开度，保留可抓杯柄</h4>
+       <p class="chain">夹杯身 → 改为从侧面抓住杯柄</p><p>生成模型提出可替代的接触区域与可见线索。Python 围绕开度和净空边界采样。允许杯沿及不同接近方向，筛除仍可沿用固定抓法的配对。</p><p class="note"><b>观察指标</b>　首抓部位、接触证据以及松爪后的稳定放盘率。</p>
+      </div>
+      <div class="case" id="modeA" role="region" aria-labelledby="btnA">
+       <h4><span>A</span>给铰接盖增加可见、可保持解锁状态的滑扣</h4>
+       <p class="chain">检查锁扣 → 拨至解锁位 → 确认 → 换抓前沿 → 翻开</p><p>生成模型给出锁扣结构、动作前提和失败后的替代方案。Python 在相同铰链上生成有锁与无锁配对。若拨动后仍未解锁，智能体要根据反馈重新定位滑扣。</p><p class="note"><b>观察指标</b>　首次提盖前的解锁率、无锁时的多余操作、实际换抓次数，以及取物区域的可达率。</p>
+      </div>
+     </div>
+    </figure>
+    <p class="note"><b>决策归属。</b>固定底层工具，记录执行分支、接触区域和关节状态。若调用一次“开盒”就由工具自动完成解锁，样本只能验证工具的能力。反过来，同一段程序根据观察走不同分支，仍可体现策略变化。</p>
+    <details>
+     <summary>监督微调与在线强化学习各需要什么数据</summary>
+     <div class="detail">
+      <p>首轮选用监督微调（SFT）。教师通过与学生相同的可见信息和工具完成任务，保存每轮观测、调用和反馈，只监督助手输出。换机构后重新生成并回放交互。接触真值、关节标注和终局评分只供评估使用。</p>
+      <p>在线强化学习（RL）单独检验。为当前策略提供可重置的场景、成组初态和可核验的结果。<a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a> 的组相对策略优化（GRPO）按同一初态的 8 次尝试分组，采用二元终局奖励。只有成功与失败并存的组提供组内奖励差。</p>
+    <div class="demobox">
+     <div class="stephead"><h3>相同平均成功率下的有效更新组数</h3><span class="mono">示意算例 · 非实测</span></div>
+     <p class="small">每行固定一只杯子和一个初始状态，独立采样 8 次。✓ 表示成功，× 表示失败。</p>
+     <div class="mixgrid">
+      <div class="mix">
+       <h4>第一批　每个初态结果一致</h4>
+       <div class="dots" aria-label="初态一，八次全部成功"><span>初态一</span><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><i class="ok">✓</i><em>8/8</em></div>
+       <div class="dots" aria-label="初态二，八次全部失败"><span>初态二</span><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i><em>0/8</em></div>
+       <b class="rust">0 / 2 组有组内奖励差</b>
+      </div>
+      <div class="mix">
+       <h4>第二批　每个初态都有成有败</h4>
+       <div class="dots" aria-label="初态三，四次成功四次失败"><span>初态三</span><i class="ok">✓</i><i>×</i><i class="ok">✓</i><i>×</i><i class="ok">✓</i><i>×</i><i>×</i><i class="ok">✓</i><em>4/8</em></div>
+       <div class="dots" aria-label="初态四，四次成功四次失败"><span>初态四</span><i>×</i><i class="ok">✓</i><i>×</i><i class="ok">✓</i><i class="ok">✓</i><i>×</i><i class="ok">✓</i><i>×</i><em>4/8</em></div>
+       <b class="accent">2 / 2 组有组内奖励差</b>
+      </div>
+     </div>
+     <p class="note">若同一初态下每次独立成功的概率为 <i>p</i>，一组采样 <i>G</i> 次，出现两种结果的概率为 <b>1 − p<sup>G</sup> − (1 − p)<sup>G</sup></b>。要逐初态估计。该概率只反映能否获得相对奖励信号，无法说明在未见物体上会学到多少。</p>
+    </div>
+      <p>若某类物体的各组都失败，SFT 仍可利用可复现的教师示范。在线 RL 可先减小变化幅度或补充示范，再与直接训练比较。其他奖励设计需要另算有效组率。</p>
+     </div>
+    </details>
+   </div>
+  </section>
+  <section class="chapter" id="generation" aria-labelledby="generationTitle">
+   <aside class="side"><span class="index">03</span><b>定向生成</b><span class="mono" lang="en">Generation</span></aside>
+   <div class="body">
+    <h2 id="generationTitle">语言模型提出结构与动作，Python 批量生成实例</h2>
+    <p class="intro">先判断已有模板能否表达训练目标。若只需移动物体、修改净空或微调转轴，直接用 Python 采样。若缺少新的连接关系、接触方式或动作顺序，再调用具备视觉与代码推理能力的大语言模型（LLM），让它设计一个可复用的模板。</p>
+    <div class="tablewrap">
+     <table class="flow">
+      <caption><b>表 1　生成方式与变化范围。</b>每个变体同时记录生成来源与实际引起的决策变化。</caption>
+      <thead><tr><th scope="col" style="width:24%">生成方式</th><th scope="col" style="width:38%">允许修改</th><th scope="col">保留的对照</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">Python 参数采样<small>沿用现有模板</small></th><td data-for="允许修改">位置、朝向、杯径、把手净空、铰链位置与限位。先单独改变一项，再组合。</td><td data-for="保留的对照">固定部件连接、控制器和目标。参数跨过夹爪开度时，也可能改变抓法。</td></tr>
+       <tr><th scope="row">LLM 设计机构<small>改变部件和连接</small></th><td data-for="允许修改">替换滑轨与铰链，改变父子部件，增加滑扣，提出轴线、安装面与活动范围。</td><td data-for="保留的对照">保留同一取物区域和可见线索。按实测关节距离匹配，不按编辑字数计多样性。</td></tr>
+       <tr><th scope="row">LLM 设计操作<small>改变抓取或整体动作</small></th><td data-for="允许修改">提出新的接触部位、动作先后关系、观测条件和失败后的分支，并说明哪些结构能诱发这些变化。</td><td data-for="保留的对照">给原策略同等搜索预算。若原策略仍可行，标为可选新解，另行分析。</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <div class="block">
+     <h3>针对遗漏解锁步骤的定向生成</h3>
+     <ol class="path">
+      <li><h4>定位失败并给出生成方向</h4>假设开发集上，无锁盒可稳定打开，有锁盒却常被直接提盖。先在相同可见条件下给出“先检查锁扣”的提示并测试能否恢复。只有确认模型能执行拨动和提盖，才把“何时先解锁”列为候选。生成器只接收汇总错误及训练池中的示例。</li>
+      <li><h4>由具备视觉推理能力的模型提出可核验的改动</h4>输入母版的多视图、部件图、关节坐标、夹爪约束、可用工具和目标距离区间。要求模型同时交付结构修改、候选动作、一个预计失败的简化动作和可开放的连续参数。让同一任务同时包含直接翻盖和先解锁两种条件。</li>
+      <li><h4>编译、检查并反馈失败原因</h4>Python 仅解析允许的部件和关节操作，生成仿真模型。检查单位、连接、全行程碰撞、夹爪可达性、可见性和开口。独立执行器分别尝试候选解与省略解锁的原解。若滑扣穿模或可绕开，返回具体接触帧给模型修订，超过预设次数即舍弃并登记成本。</li>
+      <li><h4>固定模板，用脚本扩充局部变化</h4>把通过检查的模板及合法参数范围存入库。Python 分层采样锁扣行程、净空与摆位，在决策边界两侧加密。每个新实例重新过筛，按部件图、运动距离与可行策略去重。仅当目标区间没有可行样本或缺少新动作时，再调用生成模型。</li>
+     </ol>
+    </div>
+    <div class="callout">
+     <p><b>给生成模型的指令示例</b></p>
+     <p>保持盒体、铰链和取物区不变。提出两种外观接近、锁止状态可观察的变体。第一种可直接翻盖，第二种必须先操作锁扣。优先选择符合指定运动学距离区间的结构。给出改变的部件、坐标系、关节、动作前提、反例和可批量采样的范围。若约束冲突，列出冲突项。不要通过改指令或泄露标签来提示动作。</p>
+    </div>
+    <details>
+     <summary>模板示例与批量生成规则</summary>
+     <div class="detail">
+      <p>以下是拟议的结构化输出。母版已经包含铰链和前侧安装坐标系，局部 x 轴向右。锁扣行程 18 毫米只用于说明接口。动作前提用于提出待检验的假设。</p>
+      <pre class="spec" lang="en"><code>{
+  "base": "box_hinge_v1",
+  "keep": ["object_id:box", "goal:access_region_clear", "robot", "tools"],
+  "edit": [
+    {"op": "add_part", "name": "bolt", "template": "sliding_bolt_front"},
+    {"op": "add_joint", "parent": "box", "child": "bolt",
+     "type": "prismatic", "frame": "front_mount",
+     "axis": [1, 0, 0], "limits_m": [0, 0.018]}
+  ],
+  "guard": {"before": "lift_lid", "require": "bolt_clear"},
+  "propose": ["inspect_bolt", "slide_right", "verify_clear", "regrasp_lip", "lift_lid"],
+  "control": {"omit": "slide_right", "expect": "lid_blocked"},
+  "resample": ["bolt_travel", "lip_clearance", "box_pose"]
+}</code></pre>
+      <p>几何模板应明确滑扣与盖板的搭接量和解锁后的保持方式。锁止由实际接触或经校验的约束实现，不能由评分程序看到动作缺失就直接判失败。统一机器人描述格式（URDF）可表达滑动和旋转关节，跨部件锁止还需在仿真器中单独实现和验证。</p>
+      <p>例如，每种合格机构分别采样 4 档行程、3 档前沿净空和 5 个布局，可产生 60 个候选场景。把布局与物体分别计数，这里至多只有 12 种物体。报告初始候选、通过率、去重后的数量和每种动作覆盖的独立母版数。</p>
+      <p>若关注解锁顺序，另设完全相同的锁扣机构，分别从已解锁和锁止状态启动。此对照保持关节规格不变，用于区分结构差异与动作前提。解锁状态须能通过相机或工具反馈识别。</p>
+     </div>
+    </details>
+    <p class="note">设计依据来自 <a href="https://arxiv.org/html/2410.13882v1">Articulate-Anything §4</a> 的关节生成与渲染反馈、<a href="https://arxiv.org/html/2611.41502v1">SimScale §II-B</a> 的类别生成器与覆盖审查，以及 <a href="https://arxiv.org/abs/2311.01455">RoboGen</a> 的任务及监督生成。把目标距离和旧策略反例同时交给生成器，是本方案拟检验的做法。</p>
+   </div>
+  </section>
+  <section class="chapter" id="measure" aria-labelledby="measureTitle">
+   <aside class="side"><span class="index">04</span><b>多样性度量</b><span class="mono" lang="en">Metrics</span></aside>
+   <div class="body">
+    <h2 id="measureTitle">用运动学距离控制变化幅度，用可行操作确定方向</h2>
+    <p class="intro"><a href="https://arxiv.org/html/2609.33931v1">ArticulateArena: A Metric for Articulated Kinematics</a> 给出关节和运动树的比较方法。本方案把它用作生成时的筛选条件。方向来自当前失败的决策，例如“同一抓姿转不到目标位置，需要松开再抓”。距离只约束候选与母版相差多远。</p>
+    <div class="block">
+     <h3>关节的距离</h3>
+     <p>对同一参考姿态下的有界单自由度关节，用运动旋量 ξ 表示转动和移动，用行程上下限得到两个端点 <i>z</i><sup>−</sup> 和 <i>z</i><sup>+</sup>。分别按同序、交换顺序匹配两对端点，取较小的联合距离。这样，反转轴向并同步对调限位不会被计为新机构。</p>
+    </div>
+    <figure class="knob" id="knobFig">
+     <div class="dial">
+      <svg viewBox="0 0 232 186" role="img" aria-labelledby="knobTitle knobDesc">
+       <title id="knobTitle">旋钮的行程与假设的单次转动上限</title>
+       <desc id="knobDesc">从右向左逆时针转动。固定虚线表示单次夹持可连续转到 120 度。实线随行程上限变化。</desc>
+       <path d="M213 124 A97 97 0 0 0 19 124" fill="none" stroke="#d3dcea" stroke-width="7"/>
+       <path id="dialArc" d="M213 124 A97 97 0 0 0 31.996 75.5" stroke="#2156b9" stroke-width="7" fill="none"/>
+       <circle cx="116" cy="124" r="49" fill="#eff3fa" stroke="#42577b" stroke-width="1.6"/>
+       <circle cx="116" cy="124" r="40" stroke="#c2cfe3" fill="#fff"/>
+       <path d="M116 124 59.5 26.14" stroke="#ac4814" stroke-width="2" stroke-dasharray="5 4"/>
+       <g id="needle" transform="rotate(-150 116 124)" fill="#17458e">
+        <path d="M116 120 204 124 116 128Z"/><circle cx="116" cy="124" r="6"/>
+       </g>
+       <g font-size="13" font-weight="600" font-family="Arial, sans-serif" text-anchor="middle" fill="#13203b">
+        <text x="212" y="145">0°</text><text x="21" y="145">180°</text>
+        <text x="51" y="20" fill="#a33f0d">120°</text>
+       </g>
+      </svg>
+     </div>
+     <div class="calc">
+      <label for="limit">旋钮的行程上限 <output id="angle" for="limit">150°</output></label>
+      <input type="range" id="limit" min="60" max="180" value="150" step="5" aria-label="改变旋钮的行程上限，单位度">
+      <div class="result" role="status"><b id="dist">关节距离 E = 0.524</b><span id="effect">超出单次夹持范围 30°，应检查换抓能否完成。</span></div>
+      <p class="small">母版为 0° 至 120°。假设机器人单次夹持最多连续转过 120°，松手后旋钮可停留在原位，任务是将旋钮转到机械止挡。</p>
+     </div>
+     <figcaption><b>图 3　相同的距离可以跨向不同的操作条件。</b>上限改为 90° 或 150°，关节距离均为 π/6。只有后者超出假设的连续转动范围。此处转轴通过坐标原点，使用固定权重的未压缩距离，角度以弧度代入。算例不代表真实夹爪极限。</figcaption>
+    </figure>
+    <details>
+     <summary>计算约定与多关节扩展</summary>
+     <div class="detail">
+      <p>采用 <a href="https://arxiv.org/html/2609.33931v1">ArticulateArena §4，式 (5)、(6)、(9)</a>。在共同的物体坐标系和参考状态下定义 ξ = (ω, v)，端点为关节上下限乘以 ξ。轴线位置进入旋量的线速度项。所有候选使用相同的米、弧度单位和固定的逆长度权重 α。</p>
+      <div class="equation">
+       <p class="math">z<sup>±</sup> = ℓ<sup>±</sup> ξ　　 ‖Δz‖<sub>α</sub>² = ‖Δω‖² + α² ‖Δv‖²</p>
+       <p class="math">E<sub>α</sub> = min<sub>σ</sub> √( ‖z₁⁻ − z₂<sup>σ(−)</sup>‖<sub>α</sub>² + ‖z₁⁺ − z₂<sup>σ(+)</sup>‖<sub>α</sub>² )</p>
+       <p class="small">σ 只取原序或交换。图 3 中，起点固定、转轴过原点且为单位轴，因而 E = |θ − 120°| × π / 180°。</p>
+      </div>
+      <p>关节增删时，采用运动树距离 E<sup>tree</sup>。替换成本为两个关节的距离，收缩或扩展成本为该关节到固定关节的距离，取总代价最小的编辑序列。刚性焊接边可零成本收缩，所以刚性杯增加把手仍需另外记录部件变化。无界转动使用原文的径向紧化版本，单独标定距离分布。</p>
+      <p>保持参考零位，先剔除物体在世界坐标中的整体位姿变化。固定关节规格时，初始锁止状态变化可使距离为零。接触阻挡、联锁逻辑和可观测性需另测，不能由关节树推断。</p>
+     </div>
+    </details>
+    <div class="block">
+     <h3>动作是否必须改变</h3>
+     <p>预先列出抓法或操作序列，允许每种方法重新估计坐标、开度和速度。记 <i>F(x)</i> 为在实例 <i>x</i> 上通过多布局整段验证的操作集合。按接触部位、动作前提与实际执行顺序归并，忽略措辞和重复查询。未找到可靠解的实例单列复核。</p>
+     <div class="equation">
+      <p class="math">D<sub>F</sub>(x, x′) = 1 − |F(x) ∩ F(x′)| / |F(x) ∪ F(x′)|</p>
+      <p class="small">两侧都有解时，0 表示集合相同，1 表示给定策略库内没有共同解。若两侧有交集，仍单独记录旧策略是否失效，以及新增的必要步骤。</p>
+     </div>
+     <p>例如，无锁盒允许直接开盖，也可能允许先拨一下空闲滑扣再开盖。锁止后，第二条路径仍能成功。这时只有直接开盖失效。若要检验按需解锁，还应报告无锁时的冗余动作和调用成本。</p>
+    </div>
+    <div class="block">
+     <h3>由评价指标反向引导生成</h3>
+     <p>在训练池内按任务和机构分别标定距离分布，固定近、中、远三个分位区间。将“距离区间 × 旧策略是否仍可行 × 所需新步骤”作为候选分组。根据上一轮的单位成本收益选组，库中缺少对应结构时才请求 LLM 补充。</p>
+     <p><b>可直接求解的例子。</b>在图 3 中，若希望 E 落在 0.4 至 0.6 之间，行程上限有两段可选范围，约为 85.6° 至 97.1° 和 142.9° 至 154.4°。若训练目标是换抓，就在后一段采样，并用前一段作等距离对照。两侧都要验证能否转到止挡。</p>
+     <p><b>需要搜索的例子。</b>选中“中距离、直接翻盖失效、需要解锁”后，固定目标区间中心 <i>r</i>。Python 在模板的合法参数范围内搜索，使运动树距离与目标的偏差 |E<sup>tree</sup> − r| 尽量小。先剔除不满足动作条件的实例，再优先保留与已有样本重复最少的候选。若没有可行解，记录空组并转向其他候选。</p>
+     <p class="note">刚性杯只用几何与操作集合分组。几何量记录杯径与有效开度之比、把手净空与指厚之比。拓扑量记录部件增删和连接编辑。功能验证覆盖抓取、搬运和目标放置，另记外观、动力学和摆位。四类信号分开报告。</p>
+    </div>
+   </div>
+  </section>
+  <section class="chapter" id="schedule" aria-labelledby="scheduleTitle">
+   <aside class="side"><span class="index">05</span><b>训练调度</b><span class="mono" lang="en">Scheduling</span></aside>
+   <div class="body">
+    <h2 id="scheduleTitle">训练目标的选择、饱和判定与自动切换</h2>
+    <p class="intro">每消耗一份固定预算，在独立的泛化探测集上复测一次。探测集按物体母版留出，包含当前目标、替代目标和已学能力。每个目标都用未参与参数更新的新物体衡量。训练损失反映拟合进度，切换阶段的主要依据是留出任务的成功率和进一步训练的收益。</p>
+    <div class="block">
+     <h3>用少量短训估计下一份预算的价值</h3>
+     <p>按失败步骤和可恢复性筛选候选。保留一个当前目标、一个最有希望的替代目标和均匀采样对照，定期加入随机候选检查漏选。先给各分支小额相等预算，淘汰明显落后的候选，剩余分支在相同成本节点继续比较。分支从同一模型和优化器状态出发，不回写主线。</p>
+     <div class="equation">
+      <p class="math">V<sub>t</sub>(g) = [J<sub>dev</sub>(θ<sub>t</sub> → g) − J<sub>dev</sub>(θ<sub>t</sub>)] / C<sub>t</sub>(g)</p>
+      <p class="small"><i>g</i> 是一项候选能力及相应的生成条件。<i>J</i><sub>dev</sub> 是同一任务内所有预定能力组按固定权重汇总的成功率。<i>C</i> 按预先声明的单价折算模型调用、资产验证、示范、训练及评估开销。另列计算时长和环境交互数。</p>
+     </div>
+     <p>当前专项成功率用于判断是否接近饱和，综合收益用于决定下一阶段练什么。对每个替代目标，分别估计它相对当前目标、均匀对照和不更新的收益差。若三项差值的单侧置信下界均为正，选取其中最小下界最高的目标。若没有目标通过，就继续小规模探索。</p>
+    </div>
+    <div class="block">
+     <h3>用验证表现区分掌握、停滞和遗忘</h3>
+     <p>对相邻两次评估使用相同母版和布局，按母版成对重采样，估计每份预算带来的成功率变化及其单侧 95% 上界。预先限定检查次数和最小独立母版数。下面以掌握线 85%、最小有用增益 2 个百分点、连续 3 个窗口为例，正式阈值需依据预试方差和成本预先校准。</p>
+    <div class="tablewrap">
+     <table class="flow">
+      <caption><b>表 2　自动调度规则。</b>先检查数据量、异常退化和旧能力，再根据当前能力及替代收益采取行动。</caption>
+      <thead><tr><th scope="col" style="width:20%">状态</th><th scope="col" style="width:39%">探测集信号</th><th scope="col">自动操作</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">证据不足</th><td data-for="探测集信号">独立母版过少，或增益区间仍覆盖有用改善与停滞两种可能。</td><td data-for="自动操作">保持当前配比，优先补充独立验证实例。达到探测预算上限后，采用在开发集选定的固定配比。</td></tr>
+       <tr><th scope="row">旧能力退化</th><td data-for="探测集信号">已学任务相对上一次稳定检查点下降超过容忍范围，且在复测中确认。</td><td data-for="自动操作">暂停切换，增加旧任务回放。若仍退化，恢复最近稳定检查点并重估候选。</td></tr>
+       <tr><th scope="row">高位饱和</th><td data-for="探测集信号">连续 3 个窗口专项成功率至少 85%，增益上界均低于 2 个百分点，且未检测到退化。</td><td data-for="自动操作">保存检查点，减少该目标采样。选择通过收益比较的下一目标，保留旧任务回放和均匀探索。</td></tr>
+       <tr><th scope="row">低位停滞</th><td data-for="探测集信号">持续低于掌握线，且连续 3 个窗口增益上界均低于 2 个百分点。</td><td data-for="自动操作">检查感知、工具和任务可解性。转向较小幅度、子步骤或示范补充。恢复后回测原难例。</td></tr>
+       <tr><th scope="row">仍在学习</th><td data-for="探测集信号">当前目标仍有稳定收益，或新目标的优势尚未确认。</td><td data-for="自动操作">继续当前训练并定期重排候选。若其他目标连续显示更高净收益，可以提前切换。</td></tr>
+      </tbody>
+     </table>
+    </div>
+    </div>
+    <div class="callout">
+     <p><b>一次切换示例</b>　假设模型在位置扰动上的成功率已稳定高于 85%，最近三次增益上界依次为 1.6、1.1、0.8 个百分点。若切换抓法的短训在相同开销下优于继续定位和均匀采样，下一批就增加跨抓法配对。若同样的增益出现在 42% 的成功率上，先排查失败原因。这些数字仅演示规则。</p>
+     <p>切换后清空新阶段的连续计数，设置最短训练窗口，避免来回切换。若没有可靠正收益，保留固定配比并安排一次有限探索。复测后仍无改善则提前停止。总预算耗尽时直接结束。</p>
+    </div>
+    <details>
+     <summary>梯度与验证损失如何辅助筛选</summary>
+     <div class="detail">
+      <p>监督微调时，在相同的可训练参数上，分别计算候选小批量损失的梯度 <i>g</i><sub>train</sub> 和独立开发示范损失的梯度 <i>g</i><sub>val</sub>。两者内积为正，表示沿负训练梯度走一个足够小的普通梯度步，验证损失在一阶近似下可能下降。可用余弦相似度对候选排序，参考 <a href="https://arxiv.org/abs/1812.02224">Du 等的梯度相似性方法</a>。</p>
+      <p>验证损失下降趋缓、梯度范数变小或方向冲突均只触发复测。模型可能只学会调用格式，也可能受学习率、样本噪声和梯度裁剪影响。范数接近零就跳过余弦排序。用随机保留的候选校验排序，防止长期漏选。在线 RL 另看全败率、全胜率与混合组率。</p>
+      <p>探测集承担开发验证的作用，可反复访问。定期轮换保留的母版子集，设定复测上限。连续窗口存在相关性，调度阈值属于操作规则。若需要正式的序贯推断，预先分配多次检查的错误率，另用独立确认集核对收益。</p>
+     </div>
+    </details>
+   </div>
+  </section>
+  <section class="chapter" id="test" aria-labelledby="testTitle">
+   <aside class="side"><span class="index">06</span><b>实验设计</b><span class="mono" lang="en">Evaluation</span></aside>
+   <div class="body">
+    <h2 id="testTitle">从决策差异到训练收益的三步检验</h2>
+    <p class="intro">下一步优先验证一个可被推翻的前提。固定机器人和执行工具，改变物体后，原有解决方案是否真的失效？若重新估计坐标就能恢复，先将这组样本归为参数扰动。</p>
+    <p>按母版和近重复家族划分训练池、开发探测集、独立确认集及封存测试集。同一母版的全部变形留在同一区，试验母版单独保留。开发集参与调度，确认集核对预登记比较。最终方案锁定后才评估封存集。</p>
+    <div class="block">
+     <div class="stephead"><span class="phase">E0</span><h3>验证任务可解且需要智能体做决定</h3></div>
+     <p>白杯放盘先做 <a href="#pilot">60 次脚本预筛</a>，验证杯身与把手两种抓法的可行性，再用冻结的 RUA 诊断首抓错误。开盒任务另用滑盖、铰接盖和带锁扣铰接盖，统一要求松手后取物区域持续可达。任务指令不指定开法。</p>
+     <p>开盒时分别测试重新定位后的原动作、另一条完整路径和只告知下一步的提示。记录可见性、工具选择、接触和终态。若给出解锁提示也无法完成，先检查执行和资产。若始终可以直接翻开，重新设计锁止条件。两种情况都暂不进入策略训练。</p>
+    </div>
+    <div class="block">
+     <div class="stephead"><span class="phase">E1</span><h3>用同一模型比较参数、机构与整体动作</h3></div>
+     <p>在一条公共训练轨迹的早、晚两个节点分别复制模型。白杯分支比较同一母版内跨抓法与同抓法的成对示范，保持两种抓法的总频次相同。开盒分支比较位置扰动、关节替换和加入解锁步骤，另设均匀采样。各分支固定训练预算，并报告示范数、监督词元数与取得示范的成本。</p>
+     <p>为控制示范长度和解锁次数，两组均包含一半直接翻盖、一半先解锁再翻盖的示范。第一组每个母版都覆盖两种初始锁止状态。第二组每个母版仅出现一种状态，跨母版平衡。用新母版检验按需解锁、跳过冗余步骤和终局成功。另设只练直接翻盖的分支，估计额外学习解锁步骤的总收益。</p>
+     <p>针对 RQ1，在少数预留节点把所有候选独立短训到相同开销，并在确认集上估计参考排序。每种选择器只使用当时能访问的信息。以相同随机种子比较多次重复结果，同时报告近似并列的范围。</p>
+     <div class="equation">
+      <p class="math">R<sub>t</sub> = max<sub>g</sub> J<sub>confirm</sub>(θ<sub>t</sub> → g) − J<sub>confirm</sub>(θ<sub>t</sub> → ĝ)</p>
+      <p class="small">ĝ 是选择器推荐的目标。将选择开销与差距 R<sub>t</sub> 作图，比较达到预设误差容限所需的最小预算。独立排序所需的额外训练单列，结果仅供评价。</p>
+     </div>
+    </div>
+    <div class="block">
+     <div class="stephead"><span class="phase">E2</span><h3>在总成本约束下检验自动调度</h3></div>
+     <p>主指标为同一总开销下封存物体上的完整任务成功率。次指标为达到预设开发成功率的累计开销、最差能力组、旧任务保留率与多余调用数。所有方法都计入未采用的候选、探测短训和失败回合，并额外比较把探测预算全部用于训练的方案。</p>
+    <div class="tablewrap">
+     <table class="flow">
+      <caption><b>表 3　对照方法及其识别的因素。</b>各行保持机器人、任务、工具和评测分布相同。</caption>
+      <thead><tr><th scope="col" style="width:20%">待检验的因素</th><th scope="col" style="width:41%">对照</th><th scope="col">判据</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">选样依据</th><td data-for="对照">均匀、失败优先、中等成功率、学习进度、开发集选出的最佳固定配比。</td><td data-for="判据">若只优于均匀采样，不能说明估计迁移收益值得额外成本。</td></tr>
+       <tr><th scope="row">关节距离的作用</th><td data-for="对照">相同模板与采样预算，比较随机改动、按距离分层、按距离及决策缺口联合选择。</td><td data-for="判据">比较目标区间命中率、有效策略覆盖及最终成功率，区分几何覆盖与策略收益。</td></tr>
+       <tr><th scope="row">LLM 生成的作用</th><td data-for="对照">人工固定模板加 Python、强模型一次生成模板后固定、按缺口继续提出新结构。</td><td data-for="判据">按相同总成本比较。另在相同模板库上比较重采样与新增实例，分开估计结构扩展和采样的作用。</td></tr>
+       <tr><th scope="row">切换时机</th><td data-for="对照">固定周期、只看训练损失、只看验证成功率、验证增益与替代目标联合判断。</td><td data-for="判据">事后打乱相同累计配比的顺序再训练，核对优势是否来自训练时机。</td></tr>
+      </tbody>
+     </table>
+    </div>
+    </div>
+    <details>
+     <summary>白杯配对、训练节点与统计计划</summary>
+     <div class="detail">
+      <p>A 仅能夹杯身，B 仅能抓杯柄，C 两种都可行。以下分组以预筛能找到这些母版为前提。先用相同的监督微调配置，按总示范数匹配，并尽量匹配几何幅度、初始难度、动作长度和教师质量。</p>
+     <p>假设能找到 16 个合格训练母版，每个产生 2 个不同变体，每个变体录 1 条成功示范。每组共 32 条。<b>S 和 R 各有 16 条夹杯身、16 条抓杯柄。</b></p>
+     <div class="tablewrap">
+      <table class="flow">
+       <caption><b>表 4　白杯任务的三条监督微调分支。</b>表中数量是小规模设计值。</caption>
+       <thead><tr><th style="width:22%">分支</th><th style="width:45%">如何组成每个母版的两条示范</th><th>用于回答</th></tr></thead>
+       <tbody>
+        <tr><th class="accent">S　跨抓法<small>16 × (A, B)</small></th><td data-for="组成">每个母版各生成一个仅适合夹杯身、一个仅适合抓杯柄的变体。两者有相同的外观风格。</td><td data-for="目的">检验同一外观风格下覆盖不同抓法的作用。</td></tr>
+        <tr><th>R　同抓法<small>8 × (A₁, A₂)<br>8 × (B₁, B₂)</small></th><td data-for="组成">随机一半母版各生成两个只能夹身的不同变体，另一半各生成两个只能抓柄的不同变体。跨种子对调母版分配。</td><td data-for="目的">控制两种抓法出现的总频率。检验同一母版是否需要覆盖两种决策。</td></tr>
+        <tr><th>U　均匀采样<small>16 × 2</small></th><td data-for="组成">从同一组母版的可行参数网格中均匀抽，允许 C。多解时用预定教师规则，报告最后的抓法比例。</td><td data-for="目的">对照常规随机生成。记录筛选前后的分布。</td></tr>
+       </tbody>
+      </table>
+     </div>
+     <p class="note">A₁、A₂ 是不同几何体，和只改位置的 A′ 区分。所有示范打散输入，不把成对关系交给模型。仅将完全相同的单回合样本重新配对、再打散，无法产生这里的训练干预。</p>
+      <p>若跨抓法组占优，还需对两组做等量外观随机化。若优势消失，训练收益可能来自消除外观风格与抓法之间的相关性。</p>
+     <p>每个种子从同一份初始权重出发。保存起点 <b>t₀</b>，在训练池预留的固定混合数据上做一段共同训练，再保存 <b>t₁</b>。预先指定步数，记录两点的定位、首抓和放置能力。如果能力没有变化，两个时刻不足以代表不同学习状态。</p>
+     <p>每个节点复制模型、优化器、学习率调度器和随机状态，分别接 S、R、U。分支不回写主线。固定更新步数、有效监督 token 预算和公共回放比例，按轨迹长度分层，报告实际 token、重复次数和 GPU 时间。先用一个种子验证 6 个短分支，再用至少 3 个独立主线种子做探索性重复。</p>
+     <p>令 <i>J</i> 为留出母版上稳定放盘的成功率。先在母版内对 A、B、C 等权平均，再对母版等权平均。所有分支都在相同布局评估。每个阶段的主比较是 S 相比 R 多带来多少个百分点。</p>
+     <div class="equation">
+      <p class="math">Δ<sub>t</sub> = J(θ<sub>t</sub> → S) − J(θ<sub>t</sub> → R)</p>
+      <p class="math">I = Δ<sub>t₁</sub> − Δ<sub>t₀</sub></p>
+      <p class="small">Δ 衡量当前预算下换一批数据的相对价值。I 衡量这种相对价值改变了多少。各分支还要与更新前的 θ<sub>t</sub> 和均匀分支 U 比，防止把“退步较少”解释为学到了新能力。</p>
+     </div>
+     <p><b>过程指标。</b>对每对互斥杯，统计两边第一次选的抓法都可行的比例，以及两边最终都成功的比例。另报 A、B 分项、共同抓法组、旧任务保留率、每次成功需要的工具调用数。超时和未动作计失败，防止模型靠无限重试掩盖首抓错误。</p>
+      <p>若两个节点的相对优势接近，优先评估固定配比。若收益排序随节点稳定改变，再交换训练次序，保持训练总量和最后一段数据一致。追加同一步数、不同能力的主线，检验能力状态是否比步数更能预测收益。</p>
+      <p>预试可从每个评估分区 8 个独立母版 × 3 类抓法集合 × 5 个布局开始，合计每次评估 120 回合。若每个种子评估两个更新前节点和六个分支，三个种子共需 2,880 回合，另计探测、教师和最终测试。先测单回合开销，再定正式规模。</p>
+      <p>按训练种子和母版保留完整配对，报告各种子的 Δ 和 I。正式试验按种子与母版分别重采样，保留每个母版下的布局与分支配对，给出 95% 区间。三个种子仅用于初步判断方向，不宜单凭小样本区间宣布发现。用预试方差、最低有用增益和成本估计追加规模，提前定好停止规则。</p>
+     </div>
+    </details>
+    <details>
+     <summary>迁移范围与失败诊断</summary>
+     <div class="detail">
+      <p>若白杯任务没有形成互斥抓法，可保留为参数对照，转向带明确操作前提的开盒任务。若滑扣状态不可观察，比较单张图像、允许一次主动查看和直接提供状态三种条件，最后一组只用于诊断信息缺失。</p>
+      <p>组合任务可将“打开盒盖并取出物体”拆为解除锁止、翻盖、接近与取出，分别从统一中间状态估计成功率。改变机器人或仿真器时单列结果，重新标定工具与夹爪限制。</p>
+      <p>可用 <a href="https://github.com/HexaFuture/SkyRUA">SkyRUA</a> 式接口诊断冻结模型。只修改脚本、提示或记忆时，参照 <a href="https://arxiv.org/html/2612.37516v1">RUA-Arena</a> 做冻结后的系统迁移评估。此结果与模型参数更新的收益分开报告。</p>
+     </div>
+    </details>
+   </div>
+  </section>
+  <section class="chapter" id="papers" aria-labelledby="papersTitle">
+   <aside class="side"><span class="index">07</span><b>相关工作</b><span class="mono" lang="en">Prior work</span></aside>
+   <div class="body">
+    <h2 id="papersTitle">已有证据与本研究的检验范围</h2>
+    <p><b>物体生成。</b><a href="https://arxiv.org/abs/2410.07408">ACDC</a> 讨论具有相近几何和语义可供性的数字表亲。<a href="https://arxiv.org/html/2410.13882v1">Articulate-Anything</a> 通过模型提议与渲染反馈修正关节，<a href="https://arxiv.org/html/2611.41502v1">SimScale</a> 把类别变化写入可采样的程序。<a href="https://arxiv.org/html/2609.33931v1">ArticulateArena</a> 提供跨关节及运动树的距离。由此可以控制机构变化幅度，是否需要更换策略仍取决于执行器、目标和可见信息。</p>
+    <p><b>训练分配。</b><a href="https://arxiv.org/html/2611.05368v1">GUILD</a> 结合候选任务提议和数据归因分配采集量。<a href="https://arxiv.org/html/2612.41437v1">RUA-R1</a> 用技能组的成功率移动平均调节采样。这里将两者作为参照，在同一任务内比较不同物体干预的迁移收益，并检验短训估计能否抵偿探测成本。</p>
+    <div class="block">
+     <h3>预期贡献与边界</h3>
+     <p>若短训排序能在独立母版上复现，且切换后封存测试表现提高，就有依据用当前策略的能力缺口指导下一轮生成。若最优目标一直相同，固定配比更经济。若运动距离提升了机构覆盖却没有提高迁移成功率，该距离仍可用于控制实验难度，训练分配应更多依赖可行操作与反馈证据。</p>
+     <p>本研究拟估计给定机器人、工具和有限策略库下的相对收益。未搜索到共同抓法，不能证明物理上不存在通用解。仿真上的收益也需要独立的实机验证。</p>
+    </div>
+    <p class="note">以下按问题列出扩展阅读。链接指向所用论文版本，部分为预印本。本文为研究方案，文中的样本量、阈值和情形推演均为拟议设计。</p>
+    <details>
+     <summary>训练分配与生成反馈</summary>
+     <div class="detail">
+     <div class="refrow"><div><a href="https://arxiv.org/html/2612.06021v3">Fast-RUA</a><em>§3.1–3.3 · 2612.06021</em></div><p>把多轮专家工具调用做成监督样本，再用同初态的多次交互做在线 RL。保留有成有败的组，也会降低全胜初态的采样频率。直接决定了两种训练的计量单位。</p></div>
+     <div class="refrow"><div><a href="https://arxiv.org/html/2612.41437v1">RUA-R1</a><em>§3.4 · 2612.41437</em></div><p>按技能组的成功率移动平均偏向能力边界，降低已掌握与持续零回报组的采样。第二阶段还扩展了模拟器和任务。这里应固定任务池，单独测改变物体参数能否多带来收益。</p></div>
+     <div class="refrow"><div><a href="https://arxiv.org/html/2509.12379v1">Geometric Red-Teaming</a><em>RQ3 · 2509.12379</em></div><p>在约束内寻找容易让策略失败的形变，还对插入策略进行了针对性微调。关键对照是两批同样容易失败的形状，比较对独立形状的迁移效果。</p></div>
+     <div class="refrow"><div><a href="https://arxiv.org/html/2611.05368v1">GUILD</a><em>§4 · 2611.05368</em></div><p>由视觉语言模型提出候选任务，多轮利用数据归因分配采集量，并用反馈扩充候选。可借鉴外层提议、内层分配的结构。这里把候选具体到部件、尺寸区间与决策要求。</p></div>
+     <div class="refrow"><div><a href="https://arxiv.org/html/2610.19479v1">MetaGenSim</a><em>§4 · 2610.19479</em></div><p>用真实验证损失训练打分器，将探测样本得分映射为离散任务概率与连续参数的加权核密度，再生成训练集。这里要检验按当前策略反复更新分布，能否超过一次选定的分布。</p></div>
+     <div class="refrow"><div><a href="https://arxiv.org/abs/2611.25398">RefreshGrad</a><em>2611.25398</em></div><p>发现扩散策略的示范时间窗口价值会随训练改变，周期性重估采样权重。本研究需验证物体级干预是否有同样现象，并把估计用于尚未生成的资产。</p></div>
+     </div>
+    </details>
+    <details>
+     <summary>物体生成、功能保持与轨迹转移</summary>
+     <div class="detail">
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2410.07408">ACDC</a> · <a href="https://arxiv.org/html/2606.28276v1">SimFoundry</a></div><p>前者建立具有相近几何与语义可供性的数字表亲，后者支持部件层面的几何、拓扑、外观变体。可用来定义不随变化丢失的任务语义。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/html/2611.41502v1">SimScale</a></div><p>从类别图像提炼程序化生成器，审查覆盖与几何有效性，再随机采参数、跨形状适配示范。可作为 E2 的固定生成器与采样对照。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/html/2609.18293v1">Function-Preserving Data Generation</a></div><p>约束形变并同步调整任务位姿和碰撞代理。这里保留最终任务可完成的条件，允许其中一种局部抓法失效。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/html/2611.31098v1">Real2Worlds2Real</a></div><p>用仿真失败反馈修正数据和策略。可获得兼容专家时能做 DAgger 式纠错，也可冻结原策略并训练残差修正。需区分额外纠错数据与生成分布变化的作用。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2606.25241">GRAFT</a> · <a href="https://arxiv.org/abs/2609.12498">ArtManip</a></div><p>前者通过部件对应迁移接触点，后者程序化生成关节物体和功能抓取。可作为教师轨迹候选的来源，仍须逐条在目标环境验证。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2609.33931">ArticulateArena</a></div><p>用关节端点的运动表示比较运动学，适用于开盒任务。抓取区域变化与决策价值需要额外指标。</p></div>
+     </div>
+    </details>
+    <details>
+     <summary>课程学习、训练价值与采样对照</summary>
+     <div class="detail">
+      <div class="refrow"><div><a href="https://diglib.eg.org/items/cf090a9e-2019-49b1-9e0c-e140c3ddc1f0">Greedy Shape Curriculum</a></div><p>在手内操作中挑选中间形状，逐渐迁移到复杂物体。形状随训练改变已有先例。此处的目标是提高对未见物体族的决策迁移。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2505.07728">Factored Scaling Curves</a></div><p>对单因素或因素对建立数据量与性能曲线。可分别为杯身直径和柄内净空做剂量对照，检验边际收益递减。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2610.05407">TUCO</a> · <a href="https://arxiv.org/abs/2605.07381">ACA</a></div><p>TUCO 用目标闭环表现兼顾轨迹贡献与集合覆盖。ACA 强调有限预算下覆盖和重复密度的权衡。比较训练方案时应记录独立母版数及每个母版的重复数。</p></div>
+      <div class="refrow"><div><a href="https://proceedings.mlr.press/v100/portelas20a.html">ALP-GMM</a> · <a href="https://proceedings.mlr.press/v139/jiang21b.html">PLR</a></div><p>前者围绕绝对学习进度采样连续环境参数，后者按当前策略的学习潜力复访关卡。二者帮助区分训练进度、失败率和跨分布收益。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2203.01302">ACCEL</a> · <a href="https://arxiv.org/abs/2007.00350">APT-Gen</a></div><p>分别从遗憾值驱动的环境编辑和自适应程序化任务生成出发。可借鉴如何从已有实例提出邻近变化，以及如何让课程接近目标任务。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2609.32069">FIND</a></div><p>依据当前场景和近期表现优先练习可行的薄弱任务。可对照优先采样近期失败的物体与优先采样迁移收益高的变体。</p></div>
+     </div>
+    </details>
+    <details>
+     <summary>RUA 的其他训练路线与评测边界</summary>
+     <div class="detail">
+      <div class="refrow"><div><a href="https://arxiv.org/html/2611.18562v1">PEAR</a> · <a href="https://arxiv.org/html/2612.02557v1">Neso</a></div><p>PEAR 从能产生组内信号的任务逐步扩展。Neso 将完整任务拆成可单独训练的子任务，按表现解锁父任务。组合任务中的“先训练哪一步”也需要子任务课程对照。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2612.28879">Native-RUA</a> · <a href="https://arxiv.org/html/2612.22941v1">SPAR</a></div><p>前者强调执行回执、在线 RL 与巩固训练，后者将多轮位姿目标与阶段进度奖励结合。若奖励包含过程进度，全败组也可能有信号，需重算有效组率。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2611.16009">JustRUA</a> · <a href="https://arxiv.org/html/2612.37516v1">RUA-Arena</a></div><p>接口、几何信息和经验复用本身都会影响结果。固定权重只改工具的系统可以另做“练习、冻结、迁移”评测，不与参数训练的收益合并。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2612.22791">Bayesian-RUA</a> · <a href="https://arxiv.org/abs/2611.09030">受控编程智能体研究</a></div><p>分别提供主动复核与反馈、课程、技能先验的对照思路。适用于调查“何时应该再看一眼”和教师是否依赖过于精确的特权信息。</p></div>
+      <div class="refrow"><div><a href="https://arxiv.org/abs/2611.31002">RoboUniverse-10K</a> · <a href="https://arxiv.org/abs/2607.04434">RoboDojo</a></div><p>可扩展环境与跨平台评估的备选来源。前者展示多轮交互示范的 SFT，后者覆盖多类仿真和实机任务。接入新平台时单独校准基础能力。</p></div>
+     </div>
+    </details>
+   </div>
+  </section>
+  <section class="chapter" id="pilot" aria-labelledby="pilotTitle">
+   <aside class="side"><span class="index">A</span><b>实验附录</b><span class="mono" lang="en">Pilot protocol</span></aside>
+   <div class="body">
+    <h2 id="pilotTitle">白杯放盘任务的预筛与冻结模型诊断</h2>
+    <p class="intro">拟沿用 LIBERO-90 的白杯放盘任务。保持指令、机器人、干扰物和盘子不变，只替换白杯。修改后的环境单独报告，原任务用于检查基础能力。</p>
+     <p class="small">任务来源 <a class="ext" href="https://raw.githubusercontent.com/Lifelong-Robot-Learning/LIBERO/master/libero/libero/bddl_files/libero_90/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate.bddl">任务与成功谓词</a>　<a class="ext" href="https://raw.githubusercontent.com/Lifelong-Robot-Learning/LIBERO/master/libero/libero/assets/turbosquid_objects/porcelain_mug/porcelain_mug.xml">白杯模型 XML</a>　<a class="ext" href="https://raw.githubusercontent.com/Lifelong-Robot-Learning/LIBERO/master/libero/libero/benchmark/libero_suite_task_map.py">任务清单</a></p>
+    <div class="paired">
+   <figure class="plate" id="pairFig" data-mode="switch">
+    <div class="canvas">
+     <div class="fighead"><span class="figid">图 4　白杯配对</span><span>固定放盘目标</span></div>
+     <svg viewBox="0 0 560 276" role="img" aria-labelledby="mugtitle mugdesc" xmlns="http://www.w3.org/2000/svg">
+      <title id="mugtitle">同一任务下两只白杯的抓取区域示意</title>
+      <desc id="mugdesc">左杯候选抓法为夹杯身，右杯更宽，目标是让抓杯柄可行。实际抓法须经仿真验证。</desc>
+      <defs>
+       <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2=".18">
+        <stop stop-color="#cbd6e9"/><stop offset=".18" stop-color="#fcfdff"/><stop offset=".42" stop-color="#fff"/><stop offset=".76" stop-color="#f3f5fa"/><stop offset="1" stop-color="#c4d3e7"/>
+       </linearGradient>
+       <linearGradient id="inside" x1=".1" y1=".9" x2=".8" y2="0">
+        <stop stop-color="#f4f6fb"/><stop offset=".6" stop-color="#c7d5eb"/><stop offset="1" stop-color="#8b9ebc"/>
+       </linearGradient>
+       <linearGradient id="ear" x1="0" y1="0" x2=".2" y2="1">
+        <stop stop-color="#ffffff"/><stop offset=".5" stop-color="#e4ebf6"/><stop offset="1" stop-color="#b4c5df"/>
+       </linearGradient>
+       <radialGradient id="shadow"><stop stop-color="#52688c" stop-opacity=".28"/><stop offset="1" stop-color="#52688c" stop-opacity="0"/></radialGradient>
+       <g id="body">
+        <ellipse cx="11" cy="132" rx="100" ry="24" fill="url(#shadow)"/>
+        <path d="M-64 0 L-58 113 Q-57 129 -39 133 Q-1 143 39 133 Q57 129 58 113 L64 0Z" fill="url(#ceramic)" stroke="#344764" stroke-width="1.55" vector-effect="non-scaling-stroke"/>
+        <path d="M-55 119C-36 135 36 135 55 119" stroke="#aebed2" stroke-width="1" fill="none"/>
+        <path d="M-51 19L-46 111" stroke="#fff" opacity=".88" stroke-width="3" stroke-linecap="round"/>
+        <ellipse rx="64" ry="19" fill="#ffffff" stroke="#344764" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        <ellipse rx="57" ry="14" fill="url(#inside)" stroke="#97a9c7" stroke-width="1"/>
+        <path d="M-53 4C-38 16 35 17 52 5" stroke="#fafcff" opacity=".8" fill="none"/>
+       </g>
+       <path id="smallearl" d="M59 29C103 17 114 52 95 77Q80 98 57 99"/>
+       <path id="bigearl" d="M59 27C129 1 143 50 116 84Q96 109 57 105"/>
+       <g id="smallear" fill="none"><use href="#smallearl" stroke="#344764" stroke-width="19"/><use href="#smallearl" stroke="url(#ear)" stroke-width="16"/><use href="#smallearl" stroke="white" stroke-width="2.5" transform="translate(-1 -4)" opacity=".8"/></g>
+       <g id="bigear" fill="none"><use href="#bigearl" stroke="#344764" stroke-width="19"/><use href="#bigearl" stroke="url(#ear)" stroke-width="16"/><use href="#bigearl" stroke="white" stroke-width="2.5" transform="translate(-1 -4)" opacity=".8"/></g>
+       <g id="gripbody">
+        <path d="M-60 72Q0 107 60 72" fill="none" stroke="#1954b8" stroke-width="2" stroke-dasharray="4 4"/>
+        <g fill="#174f9f" stroke="#f2f7ff" stroke-width="1.8"><circle cx="-60" cy="72" r="6"/><circle cx="60" cy="72" r="6"/></g>
+        <path d="M-72 52h-8v39h8M72 52h8v39h-8" fill="none" stroke="#214f9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+       </g>
+       <g id="gripear">
+        <path d="M102 33h-7v35h7m43-35h7v35h-7" stroke="#ae4a24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+        <path d="M101 50h44" stroke="#ae4a24" stroke-dasharray="3 3" stroke-width="2"/>
+        <g fill="#b85023" stroke="#fffbf4" stroke-width="1.8"><circle cx="121" cy="50" r="5.8"/><circle cx="138" cy="50" r="5.8"/></g>
+       </g>
+       <g id="mugMeasure">
+        <path d="M-64 -19v-27M64 -19v-27M-64 -36h128m-131 4 7-8m117 8 7-8" fill="none" stroke="#7091bc" stroke-width="1.25" vector-effect="non-scaling-stroke"/>
+       </g>
+       <g id="anchor"><use href="#smallear"/><use href="#body"/><use href="#gripbody"/><use href="#mugMeasure"/></g>
+      </defs>
+      <path d="M23 206H537M269 20V199" stroke="#a2b9d8" stroke-width="1" stroke-dasharray="4 5"/>
+      <g transform="translate(122 62)"><use href="#anchor"/></g>
+      <g font-family="inherit" font-size="18" text-anchor="middle" font-weight="600">
+       <text x="129" y="240" fill="#214f9e">A · 夹杯身</text>
+       <g class="variant m-switch">
+        <g transform="translate(372 62)">
+         <use href="#bigear" x="18"/><use href="#body" transform="scale(1.28 1)"/><use href="#mugMeasure" transform="scale(1.28 1)"/>
+         <use href="#gripear" x="18"/>
+        </g>
+        <text x="405" y="240" fill="#a04322">B · 抓杯柄</text>
+       </g>
+       <g class="variant m-overlap">
+        <g transform="translate(388 62)"><use href="#bigear"/><use href="#body"/><use href="#mugMeasure"/><use href="#gripbody"/><use href="#gripear"/></g>
+        <text x="408" y="240" fill="#243b63">C · 两种都可行</text>
+       </g>
+       <g class="variant m-same">
+        <g transform="translate(413 62)"><use href="#anchor"/></g>
+        <path d="M313 161h33l-6-6m6 6-6 6" stroke="#2253a8" stroke-linejoin="round" stroke-width="2" fill="none"/>
+        <text x="408" y="240" fill="#214f9e">A′ · 仍夹杯身</text>
+       </g>
+      </g>
+     </svg>
+    </div>
+    <figcaption class="figfoot">
+     <div class="switch" role="group" aria-label="切换两只杯子的配对方式">
+      <button type="button" data-pair="same" aria-pressed="false">只换位置</button>
+      <button type="button" data-pair="overlap" aria-pressed="false">增加抓法</button>
+      <button type="button" data-pair="switch" aria-pressed="true">切换抓法</button>
+     </div>
+     <p id="pairText" aria-live="polite"><b>A → B</b>　如果两只杯子没有共同的可靠抓法，机器人就得根据结构做选择。图中抓法是待验证的设计目标。</p>
+    </figcaption>
+   </figure>
+     <div class="pairlegend">
+      <h3>配对的操作定义</h3>
+      <p>以可夹杯身的 A 为基准。A′ 仅平移，C 新增把手抓法，B 只能抓把手。这些分类需要通过脚本和独立复核确认。</p>
+      <p>若分类成立，A 与 A′ 的操作集合距离为 0，A 与 C 为 ½，A 与 B 为 1。只有最后一组在给定抓法库中没有共同解。</p>
+      <p class="note">额外加入几何改变量相近、可继续沿用同一抓法的配对，控制位置变化与尺寸幅度。</p>
+     </div>
+    </div>
+    <div class="pilot">
+     <div class="block">
+      <div class="stephead"><span class="phase">E0a</span><h3>构造四种几何组合</h3></div>
+      <p>先标定实际夹爪。记有效开度为 <i>W</i>，杯身抓取截面直径为 <i>d</i>，柄内净空为 <i>g</i>，手指进入所需的最小净空为 <i>f</i>。围绕 <i>W − d</i> 和 <i>g − f</i> 的零点各取两侧的值，留出大于定位误差的余量。</p>
+      <p class="note">四格展示的是待验证的设计目标。杯壁厚度、接近角、碰撞和举升力矩都可能改变实测结果。</p>
+     </div>
+     <div class="grid2x2" aria-label="四种杯身直径和把手净空的候选组合，均待验证">
+      <div><span class="mini">窄杯身 · 小净空</span><b class="accent"><span>A</span>仅杯身</b><small>希望杯柄难以进入</small></div>
+      <div><span class="mini">窄杯身 · 大净空</span><b><span>C</span>两者均可</b><small>测试是否沿用旧抓法</small></div>
+      <div><span class="mini">宽杯身 · 小净空</span><b><span>D</span>可能无解</b><small>查杯沿抓取等替代方案</small></div>
+      <div><span class="mini">宽杯身 · 大净空</span><b class="rust"><span>B</span>仅杯柄</b><small>希望夹爪包不住杯身</small></div>
+     </div>
+    </div>
+    <div class="block">
+     <h3>物理一致性与可行性检查</h3>
+     <ol>
+      <li><b>外观与碰撞体一致。</b>原白杯的可视网格不参与碰撞，接触由多块盒体近似。同步重建两者，检查把手开口未被碰撞体封闭、初态无穿透、杯底放得下。首轮固定质量、摩擦和控制器，记录质心与惯量变化，再用统一材质密度复查。</li>
+      <li><b>允许同一抓法调整参数。</b>夹杯身、抓杯柄、夹杯沿三套脚本分别重算抓点、开度和接近方向，给相同搜索次数。先过逆运动学和无碰撞检查，再完成闭合、举升、搬运、释放。记录原任务 <code>On</code>，另要求松爪撤手后杯子直立稳定 1 秒。后者是本方案追加的标准。</li>
+      <li><b>按稳定成功率归类。</b>初筛时，某抓法在五个布局中稳定完成至少四次，暂记为可靠，至多成功一次记为不可靠，中间情况先补测。A 与 B 的可靠抓法应互不重叠。再用新布局、替代接近角和独立规划器复核，发现通用抓法就重新分类。</li>
+     </ol>
+    </div>
+    <div class="download">
+     <div><b>E0a 预筛记录表</b><small>4 个候选 × 3 种抓法 × 5 个布局。结果列留空，便于按真实试验填写。</small></div>
+     <button type="button" id="csv" class="bare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出 60 行 CSV</button>
+    </div>
+    <p class="note">A ↔ C 单独改净空，C ↔ B 单独改直径，A ↔ B 同时改两项。前两组帮助定位原因，最后一组用于核查是否必须切换抓法。若 D 能被可靠夹沿，应记录第三种策略。</p>
+    <div class="block">
+     <div class="stephead"><span class="phase">E0b</span><h3>冻结智能体并定位首抓错误</h3></div>
+     <p>通过预筛后，用相同规则扩到 4 个不同杯型母版。每个母版保留经验证的 A、B、C，再加一个只换位置的 A′。用 5 个新布局运行 <strong>4 × 4 × 5 = 80 回合</strong>。从 <a href="https://huggingface.co/collections/Haodong082399/fast-rua">Fast-RUA-4B-SFT 或 9B-SFT</a> 中选一个能完成原任务的模型，冻结权重。记录模型版本、提示词、感知工具、解码和回合上限。</p>
+     <div class="callout warm">
+      <p><b>运行前需完成两项适配。</b>　<a href="https://github.com/Lifelong-Robot-Learning/LIBERO/blob/master/libero/libero/benchmark/__init__.py#L56-L74">原版 LIBERO</a> 列出了 LIBERO-90。当前引用版本的 <a href="https://github.com/roboterax/Fast-RUA/blob/e1833be87b76a24d3c88aa76b9a32e22a8a583f8/harness/src/rua_harness/benches/libero/protocol.py#L33-L47">Fast-RUA 评测配置</a> 只为另外四个基础套件给出步数上限，<a href="https://github.com/roboterax/Fast-RUA/blob/e1833be87b76a24d3c88aa76b9a32e22a8a583f8/harness/src/rua_harness/benches/libero/sim.py#L54-L98">模拟器入口</a> 从 LIBERO-PRO 查任务。E0a 可直接在原版环境规划。E0b 需接入白杯任务文件与初态，明确时间上限，先验证原杯重置、渲染和控制。</p>
+      <p>该接口<a href="https://github.com/roboterax/Fast-RUA/blob/e1833be87b76a24d3c88aa76b9a32e22a8a583f8/harness/src/rua_harness/benches/libero/sim.py#L206-L223">首次成功即结束</a>。在独立的改版环境记录首次 <code>On</code>，允许继续松爪、撤手，再检查 1 秒稳定性。两种结果分别记录。上述接入条件依据源码，改版环境尚待实现与验证。</p>
+     </div>
+     <p>同一对 A、B 使用相同布局、初始机器人状态和随机种子，分开重置上下文。只给相机、机器人状态与固定工具返回值。资产编号、真值尺寸、可行抓法和终局评分仅供评估器使用。原任务、提示词对照和独立复核另计回合。</p>
+    </div>
+    <div class="tablewrap">
+     <table class="flow">
+      <caption><b>表 5　冻结模型的失败定位。</b>提示与复核回合单独计入开销。</caption>
+      <thead><tr><th style="width:27%">观察到的现象</th><th style="width:34%">再做一次对照</th><th>下一步</th></tr></thead>
+      <tbody>
+       <tr><th>两只杯子均可沿用同一抓法</th><td data-for="对照">重放接触记录，检查夹沿、钩挂或抓取辅助。</td><td data-for="下一步">修正抓法集合或改资产。这个配对不能验证决策切换。</td></tr>
+       <tr><th>部位提示可恢复首抓成功</th><td data-for="对照">对所有 A、B 配对回合额外给出抓取部位提示，不给坐标。用等长中性提示对照。</td><td data-for="下一步"><b class="accent">优先进入 E1。</b>再只补视角或量测，区分看不清和看清后仍选错。</td></tr>
+       <tr><th>抓法正确，搬运时掉落或碰撞</th><td data-for="对照">固定部位，换用验证过的抓取位姿与执行轨迹，比较分阶段成功率。</td><td data-for="下一步">检查定位误差、夹爪与控制器。</td></tr>
+       <tr><th>成功率接近零或满分</th><td data-for="对照">检查原任务、C 和一次抓取后的成功率，分开报告重试后的成功率。</td><td data-for="下一步">前者先恢复基本能力，后者换难度或下游约束。两端都难以辨别训练增益。</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <p class="note"><b>拟定的初筛条件</b>　先确认脚本在多个母版上能复现互斥，模型能完成原任务和 C。若至少 3 个母版上有一致的首抓选择错误，且部位提示能在新布局上恢复部分成功，再考虑分支训练。这里的次数和阈值仅用于筛查，不能当作显著性结论。</p>
+   </div>
+  </section>
+ </article>
+</main>
+<footer class="wrap footrow">
+ <span>有限预算下机器人智能体的训练目标选择　·　研究计划</span>
+ <a href="#top">回到开头 ↑</a>
+</footer>
+<script>
+(function(){
+ 'use strict';
+ var root=document.getElementById('pairFig');
+ var pairText=document.getElementById('pairText');
+ var pairStrings={
+  same:['A → A′','位置改变了，抓取坐标需要更新。若两边都能夹杯身，机器人可以保留原来的抓法。'],
+  overlap:['A → C','杯柄变得可抓，也仍然可以夹杯身。选择不变同样合理，不能把没有切换的机器人判错。'],
+  switch:['A → B','如果两只杯子没有共同的可靠抓法，机器人就得根据结构做选择。图中抓法是待验证的设计目标。']
+ };
+ function showPair(k){
+  root.dataset.mode=k;
+  root.querySelectorAll('[data-pair]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pair===k))});
+  var prefix=document.createElement('b');
+  prefix.textContent=pairStrings[k][0];
+  pairText.replaceChildren(prefix,document.createTextNode('　'+pairStrings[k][1]));
+  document.getElementById('mugdesc').textContent=pairStrings[k].join('。');
+ }
+ root.querySelectorAll('[data-pair]').forEach(function(b){b.addEventListener('click',function(){showPair(b.dataset.pair)})});
+ var modeButtons=Array.from(document.querySelectorAll('[data-mode-choice]'));
+ function setMode(next){
+  modeButtons.forEach(function(btn){
+   var on=btn.dataset.modeChoice===next;
+   btn.setAttribute('aria-pressed',String(on));
+   document.getElementById(btn.getAttribute('aria-controls')).hidden=!on;
+  });
+ }
+ modeButtons.forEach(function(btn){
+  btn.addEventListener('click',function(){setMode(btn.dataset.modeChoice)});
+ });
+ var limit=document.getElementById('limit');
+ function renderLimit(deg){
+  var diff=deg-120, a=deg*Math.PI/180;
+  document.getElementById('angle').textContent=deg+'°';
+  document.getElementById('needle').setAttribute('transform','rotate('+(-deg)+' 116 124)');
+  document.getElementById('dialArc').setAttribute('d','M213 124 A97 97 0 0 0 '+(116+97*Math.cos(a)).toFixed(3)+' '+(124-97*Math.sin(a)).toFixed(3));
+  document.getElementById('dist').textContent='关节距离 E = '+(Math.abs(diff)*Math.PI/180).toFixed(3);
+  document.getElementById('effect').textContent=diff>0?'超出单次夹持范围 '+diff+'°，应检查换抓能否完成。':diff===0?'与母版相同，恰好达到假设的单次转动上限。':'单次夹持仍有 '+(-diff)+'° 余量，需核对路径与碰撞。';
+ }
+ limit.addEventListener('input',function(){renderLimit(Number(limit.value))});
+ renderLimit(Number(limit.value));
+ var details=Array.from(document.querySelectorAll('details'));
+ var prev=null;
+ window.addEventListener('beforeprint',function(){
+  if(prev) return;
+  prev={mode:root.dataset.mode,open:details.map(function(d){return d.open})};
+  renderLimit(150);showPair('switch');details.forEach(function(d){d.open=true});
+ });
+ window.addEventListener('afterprint',function(){
+  if(!prev) return;
+  details.forEach(function(d,i){d.open=prev.open[i]});showPair(prev.mode);renderLimit(Number(limit.value));prev=null;
+ });
+ document.getElementById('print').addEventListener('click',function(){window.print()});
+ document.querySelectorAll('a[href^="https:"]').forEach(function(a){a.target='_blank';a.rel='noopener noreferrer'});
+ var nav=Array.from(document.querySelectorAll('nav a'));
+ var sectionNodes=nav.map(function(a){return document.getElementById(a.hash.slice(1))});
+ var scheduled=false;
+ function markChapter(){
+  scheduled=false;
+  var idx=-1;
+  sectionNodes.forEach(function(el,i){if(el.getBoundingClientRect().top<=Math.max(126,window.innerHeight*.21))idx=i});
+  if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2)idx=sectionNodes.length-1;
+  nav.forEach(function(a,i){if(i===idx){a.setAttribute('aria-current','location')}else{a.removeAttribute('aria-current')}});
+ }
+ function requestMark(){if(!scheduled){scheduled=true;requestAnimationFrame(markChapter)}}
+ window.addEventListener('scroll',requestMark,{passive:true});
+ window.addEventListener('resize',requestMark);
+ details.forEach(function(d){d.addEventListener('toggle',requestMark)});
+ markChapter();
+ document.getElementById('csv').addEventListener('click',function(){
+  var header=['trial_id','parent_id','candidate_id','body_level','clearance_level','layout_id','grasp_template','gripper_opening_mm','body_diameter_mm','handle_clearance_mm','finger_clearance_required_mm','asset_revision','controller_revision','layout_seed','search_budget','geometry_ok','ik_ok','approach_ok','actual_contact_region','lift_ok','official_on','released','stable_upright_1s','failure_stage','notes'];
+  var rows=[header];
+  [['A','narrow','small'],['B','wide','large'],['C','narrow','large'],['D','wide','small']].forEach(function(c){
+   ['body','handle','rim'].forEach(function(grasp){
+    for(var j=1;j<=5;j++){
+     var layout='L0'+j;
+     var row=[['P01',c[0],grasp,layout].join('_'),'P01',c[0],c[1],c[2],layout,grasp];
+     while(row.length<header.length)row.push('');
+     rows.push(row);
+    }
+   });
+  });
+  var file=new Blob(['\uFEFF',rows.map(function(r){return r.join(',')}).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  var href=URL.createObjectURL(file);
+  var a=document.createElement('a');a.href=href;a.download='E0a-mug-grasps-60.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(href)},3000);
+ });
+})();
+</script>
+</body>
+</html>
